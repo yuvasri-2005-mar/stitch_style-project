@@ -1,0 +1,236 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}{{ fabric.name }} - Details{% endblock %}
+
+{% block page_title %}Fabric Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">
+                                <i class="fas fa-roll me-2"></i>
+                                {{ fabric.name }}
+                            </h4>
+                            <p class="mb-0 opacity-75">
+                                {{ fabric.get_fabric_type_display }} | Added on {{ fabric.created_at|date:"F d, Y" }}
+                            </p>
+                        </div>
+                        <div>
+                            <a href="{% url 'fabric_edit' fabric.pk %}" class="btn btn-light">
+                                <i class="fas fa-edit me-2"></i>Edit
+                            </a>
+                            <a href="{% url 'fabric_purchase' fabric.pk %}" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>Add Stock
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Info -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Fabric Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="120">Name:</th>
+                                    <td><strong>{{ fabric.name }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Type:</th>
+                                    <td><span class="badge bg-info">{{ fabric.get_fabric_type_display }}</span></td>
+                                </tr>
+                                <tr>
+                                    <th>Color:</th>
+                                    <td>
+                                        <span class="badge" style="background-color: {{ fabric.color|lower }}; color: {% if fabric.color|lower == 'black' or fabric.color|lower == 'navy' or fabric.color|lower == 'brown' %}white{% else %}black{% endif %};">
+                                            {{ fabric.color }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>Price/Meter:</th>
+                                    <td><strong>₹{{ fabric.price_per_meter }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Min Stock Level:</th>
+                                    <td>{{ fabric.min_stock_level|default:"10" }} meters</td>
+                                </tr>
+                                <tr>
+                                    <th>Status:</th>
+                                    <td>
+                                        {% if fabric.stock_meters < fabric.min_stock_level %}
+                                            <span class="badge bg-danger">Low Stock</span>
+                                        {% else %}
+                                            <span class="badge bg-success">In Stock</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    {% if fabric.description %}
+                    <hr>
+                    <h6>Description</h6>
+                    <p>{{ fabric.description }}</p>
+                    {% endif %}
+                    
+                    {% if fabric.care_instructions %}
+                    <hr>
+                    <h6>Care Instructions</h6>
+                    <p>{{ fabric.care_instructions }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Purchase History -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Purchase History</h5>
+                    <a href="{% url 'fabric_purchase' fabric.pk %}" class="btn btn-sm btn-success">
+                        <i class="fas fa-plus me-2"></i>New Purchase
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Quantity</th>
+                                    <th>Price/meter</th>
+                                    <th>Total</th>
+                                    <th>Supplier</th>
+                                    <th>Invoice #</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for purchase in purchases %}
+                                <tr>
+                                    <td>{{ purchase.purchase_date|date:"d M Y" }}</td>
+                                    <td>{{ purchase.quantity }}m</td>
+                                    <td>₹{{ purchase.price_per_meter }}</td>
+                                    <td class="fw-bold">₹{{ purchase.total_amount }}</td>
+                                    <td>{{ purchase.supplier|default:"-" }}</td>
+                                    <td>{{ purchase.invoice_number|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'fabric_purchase_detail' purchase.pk %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <p class="text-muted mb-0">No purchase history</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Stock Status Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Stock Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="display-4">{{ fabric.stock_meters }}m</div>
+                        <p class="text-muted">Current Stock</p>
+                    </div>
+                    
+                    <div class="progress mb-3" style="height: 25px;">
+                        {% with percentage=fabric.stock_percentage %}
+                        <div class="progress-bar {% if fabric.stock_meters < fabric.min_stock_level %}bg-danger{% else %}bg-success{% endif %}" 
+                             style="width: {{ percentage }}%">
+                            {{ percentage }}%
+                        </div>
+                        {% endwith %}
+                    </div>
+                    
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Total Value:</th>
+                            <td class="text-end fw-bold">₹{{ fabric.total_value|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <th>Min Stock Level:</th>
+                            <td class="text-end">{{ fabric.min_stock_level|default:"10" }}m</td>
+                        </tr>
+                        <tr>
+                            <th>Total Purchases:</th>
+                            <td class="text-end">{{ purchases.count }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Purchase:</th>
+                            <td class="text-end">
+                                {% with last=purchases.last %}
+                                    {% if last %}
+                                        {{ last.purchase_date|date:"d M Y" }}
+                                    {% else %}
+                                        Never
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                    </table>
+                    
+                    {% if fabric.stock_meters < fabric.min_stock_level %}
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Stock is below minimum level. Consider reordering.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'fabric_purchase' fabric.pk %}" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Add Stock
+                        </a>
+                        <a href="{% url 'fabric_edit' fabric.pk %}" class="btn btn-warning">
+                            <i class="fas fa-edit me-2"></i>Edit Details
+                        </a>
+                        <a href="{% url 'fabric_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

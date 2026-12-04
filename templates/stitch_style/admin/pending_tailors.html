@@ -1,0 +1,122 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Pending Tailor Approvals{% endblock %}
+
+{% block page_title %}Tailor Approvals{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1"><i class="fas fa-user-clock me-2"></i>Pending Tailor Approvals</h4>
+                            <p class="mb-0 opacity-75">Review and approve new tailor registrations</p>
+                        </div>
+                        <span class="badge bg-light text-dark p-3">
+                            <i class="fas fa-users me-2"></i>
+                            Total Pending: {{ pending_tailors.count }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Tailors Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if pending_tailors %}
+            <div class="table-responsive">
+                <table class="table table-hover datatable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Specialization</th>
+                            <th>Salary</th>
+                            <th>Registered</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tailor in pending_tailors %}
+                        <tr>
+                            <td>{{ tailor.id }}</td>
+                            <td>
+                                <strong>{{ tailor.name }}</strong>
+                            </td>
+                            <td>{{ tailor.user.username }}</td>
+                            <td>{{ tailor.email }}</td>
+                            <td>{{ tailor.phone }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ tailor.get_specialization_display }}</span>
+                            </td>
+                            <td>₹{{ tailor.salary }}</td>
+                            <td>{{ tailor.joining_date|date:"d M Y" }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'approve_tailor' tailor.pk %}" class="btn btn-success" title="Review">
+                                        <i class="fas fa-check-circle"></i> Review
+                                    </a>
+                                    <button type="button" class="btn btn-danger" title="Reject" 
+                                            onclick="rejectTailor('{{ tailor.pk }}', '{{ tailor.name }}')">
+                                        <i class="fas fa-times-circle"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                <h5 class="text-muted">No Pending Approvals</h5>
+                <p class="text-muted">All tailor registrations have been processed.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Reject Confirmation Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Rejection</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to reject <strong id="rejectTailorName"></strong>'s application?</p>
+                <p class="text-danger"><small>This action will permanently delete the tailor's account.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'approve_tailor' 0 %}" id="rejectForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" class="btn btn-danger">Reject Application</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function rejectTailor(tailorId, tailorName) {
+        document.getElementById('rejectTailorName').textContent = tailorName;
+        const form = document.getElementById('rejectForm');
+        form.action = form.action.replace('/0/', '/' + tailorId + '/');
+        new bootstrap.Modal(document.getElementById('rejectModal')).show();
+    }
+</script>
+{% endblock %}

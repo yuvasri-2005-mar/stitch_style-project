@@ -1,0 +1,423 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Measurement Process - #{{ measurement.id }}{% endblock %}
+
+{% block page_title %}Measurement Process Tracking{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">
+                                <i class="fas fa-tasks me-2"></i>
+                                Process Tracking - Measurement #{{ measurement.id }}
+                            </h4>
+                            <p class="mb-0 opacity-75">
+                                Customer: {{ measurement.customer.name }} | 
+                                Dress: {{ measurement.dress_category.get_name_display|default:"Not specified" }} |
+                                Status: {{ measurement.get_status_display }}
+                            </p>
+                        </div>
+                        <a href="{% url 'measurement_detail' measurement.pk %}" class="btn btn-light">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Measurement
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Process Timeline -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Production Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="process-timeline">
+                        {% for process in processes %}
+                        <div class="process-step {% if process.status == 'COMPLETED' %}completed{% elif process.status == 'IN_PROGRESS' %}active{% endif %}">
+                            <div class="step-marker">
+                                {% if process.status == 'COMPLETED' %}
+                                    <i class="fas fa-check"></i>
+                                {% elif process.status == 'IN_PROGRESS' %}
+                                    <i class="fas fa-spinner fa-pulse"></i>
+                                {% else %}
+                                    {{ forloop.counter }}
+                                {% endif %}
+                            </div>
+                            <div class="step-content">
+                                <div class="d-flex justify-content-between">
+                                    <h6>{{ process.get_stage_display }}</h6>
+                                    <span class="badge bg-{% if process.status == 'COMPLETED' %}success{% elif process.status == 'IN_PROGRESS' %}info{% elif process.status == 'ON_HOLD' %}warning{% else %}secondary{% endif %}">
+                                        {{ process.get_status_display }}
+                                    </span>
+                                </div>
+                                {% if process.assigned_to %}
+                                <p class="mb-1 small">
+                                    <i class="fas fa-user me-1"></i>Assigned to: {{ process.assigned_to.name }}
+                                </p>
+                                {% endif %}
+                                {% if process.started_at %}
+                                <p class="mb-1 small">
+                                    <i class="fas fa-play me-1"></i>Started: {{ process.started_at|date:"d M Y H:i" }}
+                                </p>
+                                {% endif %}
+                                {% if process.completed_at %}
+                                <p class="mb-1 small">
+                                    <i class="fas fa-check-circle me-1"></i>Completed: {{ process.completed_at|date:"d M Y H:i" }}
+                                </p>
+                                {% endif %}
+                                {% if process.notes %}
+                                <p class="mb-0 small text-muted">{{ process.notes }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-center text-muted py-4">No process steps have been started yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Process Step Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add Process Step</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'add_process_step' measurement.pk %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Stage</label>
+                                <select name="stage" class="form-select" required>
+                                    <option value="">Select Stage</option>
+                                    <option value="PATTERN">Pattern Making</option>
+                                    <option value="CUTTING">Fabric Cutting</option>
+                                    <option value="STITCHING">Stitching</option>
+                                    <option value="EMBROIDERY">Embroidery</option>
+                                    <option value="FITTING">Fitting</option>
+                                    <option value="ALTERATION">Alteration</option>
+                                    <option value="FINISHING">Finishing</option>
+                                    <option value="QUALITY">Quality Check</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Assign to Tailor</label>
+                                <select name="assigned_to" class="form-select">
+                                    <option value="">Select Tailor</option>
+                                    {% for tailor in tailors %}
+                                    <option value="{{ tailor.id }}">{{ tailor.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="PENDING">Pending</option>
+                                    <option value="IN_PROGRESS">In Progress</option>
+                                    <option value="ON_HOLD">On Hold</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Notes</label>
+                                <textarea name="notes" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>Add Process Step
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Progress Summary -->
+        <div class="col-lg-4">
+            <!-- Progress Summary Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Progress Summary</h5>
+                </div>
+                <div class="card-body">
+                    {% with total=processes.count completed=completed_count %}
+                    <div class="text-center mb-3">
+                        <div class="display-4">{{ completed }}/{{ total }}</div>
+                        <p class="text-muted">Steps Completed</p>
+                    </div>
+                    
+                    <div class="progress mb-3" style="height: 20px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {% widthratio completed total 100 %}%">
+                            {% widthratio completed total 100 %}%
+                        </div>
+                    </div>
+                    
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h6>{{ pending_count }}</h6>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                        <div class="col-4">
+                            <h6>{{ in_progress_count }}</h6>
+                            <small class="text-muted">In Progress</small>
+                        </div>
+                        <div class="col-4">
+                            <h6>{{ on_hold_count }}</h6>
+                            <small class="text-muted">On Hold</small>
+                        </div>
+                    </div>
+                    {% endwith %}
+                </div>
+            </div>
+
+            <!-- Fabric Details Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tshirt me-2"></i>Fabric Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Dress Category:</th>
+                            <td>{{ measurement.dress_category.get_name_display|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Fabric Type:</th>
+                            <td>
+                                {% if measurement.fabric_type %}
+                                    {{ measurement.fabric_type.get_name_display }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Fabric Color:</th>
+                            <td>{{ measurement.fabric_color|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Fabric Pattern:</th>
+                            <td>{{ measurement.fabric_pattern|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Fabric Quantity:</th>
+                            <td>{{ measurement.fabric_quantity|default:"0" }} meters</td>
+                        </tr>
+                        <tr>
+                            <th>Lining Fabric:</th>
+                            <td>{{ measurement.lining_fabric|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Thread Color:</th>
+                            <td>{{ measurement.thread_color|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Button Type:</th>
+                            <td>{{ measurement.button_type|default:"-" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Cost Summary Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-rupee-sign me-2"></i>Cost Summary</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Base Price:</th>
+                            <td class="text-end">₹{{ measurement.base_price|default:"0" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Fabric Cost:</th>
+                            <td class="text-end">₹{{ measurement.fabric_cost|default:"0" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Accessory Cost:</th>
+                            <td class="text-end">₹{{ measurement.accessory_cost|default:"0" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Labor Cost:</th>
+                            <td class="text-end">₹{{ measurement.labor_cost|default:"0" }}</td>
+                        </tr>
+                        <tr class="border-top">
+                            <th>Total Cost:</th>
+                            <td class="text-end fw-bold">₹{{ measurement.total_cost|default:"0" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Selling Price:</th>
+                            <td class="text-end text-success fw-bold">₹{{ measurement.selling_price|default:"0" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Profit Margin:</th>
+                            <td class="text-end">
+                                {% if measurement.selling_price and measurement.total_cost %}
+                                    {{ measurement.selling_price|add:"-"|add:measurement.total_cost }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Images Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-images me-2"></i>Design References & Progress Photos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for image in measurement.images.all %}
+                        <div class="col-md-3 mb-3">
+                            <div class="card">
+                                <img src="{{ image.image.url }}" class="card-img-top" alt="{{ image.caption }}">
+                                <div class="card-body">
+                                    <p class="card-text small">{{ image.caption }}</p>
+                                    {% if image.is_design_reference %}
+                                    <span class="badge bg-info">Design Reference</span>
+                                    {% endif %}
+                                    {% if image.is_progress_photo %}
+                                    <span class="badge bg-success">Progress</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center py-4">
+                            <i class="fas fa-images fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No images uploaded yet</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Upload Image Form -->
+                    <hr>
+                    <h6>Upload New Image</h6>
+                    <form method="post" action="{% url 'upload_measurement_image' measurement.pk %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <input type="file" name="image" class="form-control" accept="image/*" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <input type="text" name="caption" class="form-control" placeholder="Image caption">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="is_design_reference" id="isDesignRef">
+                                    <label class="form-check-label" for="isDesignRef">Design Reference</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="is_progress_photo" id="isProgressPhoto">
+                                    <label class="form-check-label" for="isProgressPhoto">Progress Photo</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-upload me-2"></i>Upload Image
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .process-timeline {
+        position: relative;
+        padding: 20px 0;
+    }
+    
+    .process-step {
+        display: flex;
+        margin-bottom: 25px;
+        position: relative;
+    }
+    
+    .process-step:last-child {
+        margin-bottom: 0;
+    }
+    
+    .process-step:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: 20px;
+        top: 45px;
+        bottom: -20px;
+        width: 2px;
+        background: #e1e1e1;
+    }
+    
+    .process-step.completed:not(:last-child)::before {
+        background: #28a745;
+    }
+    
+    .process-step.active:not(:last-child)::before {
+        background: #17a2b8;
+    }
+    
+    .step-marker {
+        width: 40px;
+        height: 40px;
+        background: #e1e1e1;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-weight: bold;
+        color: #666;
+        flex-shrink: 0;
+        z-index: 2;
+    }
+    
+    .process-step.completed .step-marker {
+        background: #28a745;
+        color: white;
+    }
+    
+    .process-step.active .step-marker {
+        background: #17a2b8;
+        color: white;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(23, 162, 184, 0.7);
+        }
+        70% {
+            box-shadow: 0 0 0 10px rgba(23, 162, 184, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(23, 162, 184, 0);
+        }
+    }
+    
+    .step-content {
+        flex-grow: 1;
+        padding-bottom: 15px;
+    }
+</style>
+{% endblock %}

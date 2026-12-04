@@ -1,0 +1,88 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Fabric Usage Statistics{% endblock %}
+
+{% block page_title %}Fabric Usage Statistics{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h4 class="mb-1"><i class="fas fa-chart-pie me-2"></i>Fabric Usage Statistics</h4>
+                    <p class="mb-0 opacity-75">Track fabric usage across all measurements</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Measurements with Fabric</h6>
+                    <h3>{{ total_with_fabric }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Unique Fabric Types</h6>
+                    <h3>{{ unique_fabrics }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Fabric Quantity</h6>
+                    <h3>{{ total_quantity|floatformat:1 }}m</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fabric Usage Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-tshirt me-2"></i>Fabric Usage by Type</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fabric Type</th>
+                            <th>Times Used</th>
+                            <th>Total Quantity</th>
+                            <th>Average Quantity</th>
+                            <th>Last Used</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fabric in fabric_stats %}
+                        <tr>
+                            <td><strong>{{ fabric.name }}</strong></td>
+                            <td>{{ fabric.count }}</td>
+                            <td>{{ fabric.total_quantity|floatformat:1 }}m</td>
+                            <td>{{ fabric.avg_quantity|floatformat:1 }}m</td>
+                            <td>{{ fabric.last_used|date:"d M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4">
+                                <p class="text-muted">No fabric usage data available</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

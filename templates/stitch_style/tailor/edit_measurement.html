@@ -1,0 +1,162 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Edit Measurement{% endblock %}
+
+{% block page_title %}Edit Measurement{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Edit Measurement for {{ measurement.customer.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Upper Body Measurements -->
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-user me-2 text-primary"></i>Upper Body (inches)
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Chest *</label>
+                                        <input type="number" name="chest" class="form-control" step="0.1" 
+                                               value="{{ measurement.chest }}" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Shoulder *</label>
+                                        <input type="number" name="shoulder" class="form-control" step="0.1" 
+                                               value="{{ measurement.shoulder }}" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Neck</label>
+                                        <input type="number" name="neck" class="form-control" step="0.1" 
+                                               value="{{ measurement.neck|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Sleeve Length *</label>
+                                        <input type="number" name="sleeve_length" class="form-control" step="0.1" 
+                                               value="{{ measurement.sleeve_length }}" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Sleeve Width</label>
+                                        <input type="number" name="sleeve_width" class="form-control" step="0.1" 
+                                               value="{{ measurement.sleeve_width|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Shirt Length</label>
+                                        <input type="number" name="shirt_length" class="form-control" step="0.1" 
+                                               value="{{ measurement.shirt_length|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Lower Body Measurements -->
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-user me-2 text-success"></i>Lower Body (inches)
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Waist *</label>
+                                        <input type="number" name="waist" class="form-control" step="0.1" 
+                                               value="{{ measurement.waist }}" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Hips *</label>
+                                        <input type="number" name="hips" class="form-control" step="0.1" 
+                                               value="{{ measurement.hips }}" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Thigh</label>
+                                        <input type="number" name="thigh" class="form-control" step="0.1" 
+                                               value="{{ measurement.thigh|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Knee</label>
+                                        <input type="number" name="knee" class="form-control" step="0.1" 
+                                               value="{{ measurement.knee|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Bottom</label>
+                                        <input type="number" name="bottom" class="form-control" step="0.1" 
+                                               value="{{ measurement.bottom|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Pant Length *</label>
+                                        <input type="number" name="pant_length" class="form-control" step="0.1" 
+                                               value="{{ measurement.pant_length }}" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fabric & Style Details -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">
+                            <i class="fas fa-tshirt me-2 text-warning"></i>Fabric & Style Details
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Fabric Type</label>
+                                <input type="text" name="fabric_type" class="form-control" 
+                                       value="{{ measurement.fabric_type|default:'' }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Fabric Quantity (meters)</label>
+                                <input type="number" name="fabric_quantity" class="form-control" step="0.1" 
+                                       value="{{ measurement.fabric_quantity|default:'' }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Lining Fabric</label>
+                                <input type="text" name="lining_fabric" class="form-control" 
+                                       value="{{ measurement.lining_fabric|default:'' }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Thread Color</label>
+                                <input type="text" name="thread_color" class="form-control" 
+                                       value="{{ measurement.thread_color|default:'' }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Buttons</label>
+                                <input type="text" name="buttons" class="form-control" 
+                                       value="{{ measurement.buttons|default:'' }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Price (₹)</label>
+                                <input type="number" name="price" class="form-control" step="0.01" 
+                                       value="{{ measurement.price|default:'' }}">
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Additional Notes</label>
+                            <textarea name="notes" class="form-control" rows="3">{{ measurement.notes|default:'' }}</textarea>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'measurement_detail' measurement.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Measurements
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

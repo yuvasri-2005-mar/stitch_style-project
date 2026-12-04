@@ -1,0 +1,141 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}My Measurements{% endblock %}
+
+{% block page_title %}My Measurements{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1"><i class="fas fa-ruler me-2"></i>My Measurements</h4>
+                            <p class="mb-0 opacity-75">View your measurement history (recorded by tailors)</p>
+                        </div>
+                        <div class="alert alert-light text-dark mb-0 py-2">
+                            <i class="fas fa-info-circle me-1"></i>
+                            View Only
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Measurements Grid -->
+    <div class="row">
+        {% for measurement in measurements %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card measurement-card h-100">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="fas fa-calendar-alt text-primary me-2"></i>
+                        <strong>{{ measurement.date_taken|date:"d M Y" }}</strong>
+                    </div>
+                    <span class="badge bg-info">Recorded by Tailor</span>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-3">{{ measurement.customer.name }}</h6>
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Chest</small>
+                                <strong>{{ measurement.chest }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Waist</small>
+                                <strong>{{ measurement.waist }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Hips</small>
+                                <strong>{{ measurement.hips }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Shoulder</small>
+                                <strong>{{ measurement.shoulder }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Sleeve</small>
+                                <strong>{{ measurement.sleeve_length }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Length</small>
+                                <strong>{{ measurement.pant_length }}"</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-2">
+                    
+                    <div class="small">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">
+                                <i class="fas fa-user me-1"></i>Tailor:
+                            </span>
+                            <strong>{{ measurement.tailor.name|default:"Not assigned" }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{% url 'customer_view_measurement_detail' measurement.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-eye me-1"></i>View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-ruler fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Measurements Found</h5>
+                    <p class="text-muted">Your tailor hasn't recorded any measurements yet.</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .measurement-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: transform 0.3s;
+        border: 1px solid rgba(23, 162, 184, 0.1);
+    }
+    
+    .measurement-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(23, 162, 184, 0.15);
+    }
+    
+    .measurement-item {
+        background: #f8f9fa;
+        padding: 5px;
+        border-radius: 5px;
+        text-align: center;
+    }
+    
+    .measurement-item small {
+        font-size: 9px;
+        display: block;
+        color: #666;
+    }
+</style>
+{% endblock %}

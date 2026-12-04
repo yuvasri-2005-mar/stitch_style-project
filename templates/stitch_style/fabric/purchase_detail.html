@@ -1,0 +1,228 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Purchase Details - {{ purchase.fabric.name }}{% endblock %}
+
+{% block page_title %}Purchase Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">
+                                <i class="fas fa-receipt me-2"></i>
+                                Purchase #{{ purchase.id }}
+                            </h4>
+                            <p class="mb-0 opacity-75">
+                                {{ purchase.purchase_date|date:"F d, Y" }} | {{ purchase.fabric.name }}
+                            </p>
+                        </div>
+                        <div>
+                            <a href="{% url 'fabric_purchase_list' %}" class="btn btn-light me-2">
+                                <i class="fas fa-list me-2"></i>All Purchases
+                            </a>
+                            <button onclick="window.print()" class="btn btn-outline-light">
+                                <i class="fas fa-print me-2"></i>Print Receipt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Purchase Details -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Purchase Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="120">Purchase ID:</th>
+                                    <td><strong>#{{ purchase.id }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Date:</th>
+                                    <td>{{ purchase.purchase_date|date:"l, F d, Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Time:</th>
+                                    <td>{{ purchase.purchase_date|date:"h:i A" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Fabric:</th>
+                                    <td>
+                                        <a href="{% url 'fabric_detail' purchase.fabric.pk %}">
+                                            {{ purchase.fabric.name }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Fabric Type:</th>
+                                    <td>{{ purchase.fabric.get_fabric_type_display }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>Quantity:</th>
+                                    <td><strong>{{ purchase.quantity }} meters</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Price per Meter:</th>
+                                    <td>₹{{ purchase.price_per_meter }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Amount:</th>
+                                    <td><h4 class="text-success">₹{{ purchase.total_amount }}</h4></td>
+                                </tr>
+                                <tr>
+                                    <th>Supplier:</th>
+                                    <td>{{ purchase.supplier|default:"Not specified" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Invoice Number:</th>
+                                    <td>{{ purchase.invoice_number|default:"Not specified" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if purchase.notes %}
+                    <hr>
+                    <h6>Notes:</h6>
+                    <p class="text-muted">{{ purchase.notes|linebreaksbr }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Stock Update Summary -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Stock Update Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div class="p-3 bg-light rounded">
+                                <small class="text-muted d-block">Before Purchase</small>
+                                <h3 class="mb-0">{{ previous_stock }}m</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="p-3 bg-success text-white rounded">
+                                <small class="d-block">Added</small>
+                                <h3 class="mb-0">+{{ purchase.quantity }}m</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="p-3 bg-primary text-white rounded">
+                                <small class="d-block">New Stock</small>
+                                <h3 class="mb-0">{{ new_stock }}m</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress mt-3" style="height: 10px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {{ purchase.quantity_percentage }}%">
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-2 text-center">
+                        This purchase represents {{ purchase.quantity_percentage }}% of current stock
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Fabric Info Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-roll me-2"></i>Fabric Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="fabric-color-circle mx-auto mb-2" style="background-color: {{ purchase.fabric.color|lower }};"></div>
+                        <h5>{{ purchase.fabric.name }}</h5>
+                        <span class="badge bg-info">{{ purchase.fabric.get_fabric_type_display }}</span>
+                    </div>
+                    
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Color:</th>
+                            <td>{{ purchase.fabric.color }}</td>
+                        </tr>
+                        <tr>
+                            <th>Current Stock:</th>
+                            <td class="fw-bold">{{ purchase.fabric.stock_meters }} meters</td>
+                        </tr>
+                        <tr>
+                            <th>Price/Meter:</th>
+                            <td>₹{{ purchase.fabric.price_per_meter }}</td>
+                        </tr>
+                        <tr>
+                            <th>Total Value:</th>
+                            <td>₹{{ purchase.fabric.total_value|floatformat:2 }}</td>
+                        </tr>
+                    </table>
+                    
+                    <a href="{% url 'fabric_detail' purchase.fabric.pk %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-eye me-2"></i>View Fabric Details
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'fabric_purchase' purchase.fabric.pk %}" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Add Another Purchase
+                        </a>
+                        <a href="{% url 'fabric_purchase_list' %}" class="btn btn-info">
+                            <i class="fas fa-history me-2"></i>View All Purchases
+                        </a>
+                        <a href="{% url 'fabric_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Fabrics
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fabric-color-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 2px solid #ddd;
+    }
+    
+    @media print {
+        .btn, .card-header, footer, .sidebar {
+            display: none !important;
+        }
+        
+        .main-content {
+            margin-left: 0 !important;
+        }
+    }
+</style>
+{% endblock %}

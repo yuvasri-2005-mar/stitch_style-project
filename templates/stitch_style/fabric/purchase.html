@@ -1,0 +1,159 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Add Stock - {{ fabric.name }}{% endblock %}
+
+{% block page_title %}Add Fabric Stock{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Add Stock for {{ fabric.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Current Stock Info -->
+                    <div class="alert alert-info">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <small class="text-muted d-block">Current Stock</small>
+                                <h4 class="mb-0">{{ fabric.stock_meters }} meters</h4>
+                            </div>
+                            <div class="col-md-4">
+                                <small class="text-muted d-block">Price per Meter</small>
+                                <h4 class="mb-0">₹{{ fabric.price_per_meter }}</h4>
+                            </div>
+                            <div class="col-md-4">
+                                <small class="text-muted d-block">Total Value</small>
+                                <h4 class="mb-0">₹{{ fabric.total_value|floatformat:2 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" id="purchaseForm">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Quantity (meters) *</label>
+                                <input type="number" name="quantity" class="form-control" step="0.1" min="0.1" required id="quantity">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Price per Meter (₹) *</label>
+                                <input type="number" name="price_per_meter" class="form-control" step="0.01" 
+                                       value="{{ fabric.price_per_meter }}" required id="price">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Purchase Date *</label>
+                                <input type="date" name="purchase_date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Supplier</label>
+                                <input type="text" name="supplier" class="form-control" placeholder="Supplier name">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Invoice/Bill Number</label>
+                            <input type="text" name="invoice_number" class="form-control" placeholder="Invoice or bill number">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea name="notes" class="form-control" rows="2" placeholder="Any additional notes..."></textarea>
+                        </div>
+
+                        <!-- Purchase Summary -->
+                        <div class="card bg-light mb-3">
+                            <div class="card-body">
+                                <h6 class="mb-3">Purchase Summary</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-sm table-borderless">
+                                            <tr>
+                                                <td>Quantity:</td>
+                                                <td class="fw-bold" id="summaryQuantity">0 m</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Price/meter:</td>
+                                                <td class="fw-bold">₹<span id="summaryPrice">{{ fabric.price_per_meter }}</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Total Amount:</td>
+                                                <td class="fw-bold text-success" id="summaryTotal">₹0.00</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <table class="table table-sm table-borderless">
+                                            <tr>
+                                                <td>Current Stock:</td>
+                                                <td class="fw-bold">{{ fabric.stock_meters }} m</td>
+                                            </tr>
+                                            <tr>
+                                                <td>New Stock:</td>
+                                                <td class="fw-bold text-primary" id="summaryNewStock">{{ fabric.stock_meters }} m</td>
+                                            </tr>
+                                            <tr>
+                                                <td>New Total Value:</td>
+                                                <td class="fw-bold text-info" id="summaryNewValue">₹{{ fabric.total_value|floatformat:2 }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'fabric_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success" id="submitBtn">
+                                <i class="fas fa-save me-2"></i>Record Purchase
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const quantityInput = document.getElementById('quantity');
+        const priceInput = document.getElementById('price');
+        const currentStock = parseFloat('{{ fabric.stock_meters }}');
+        const currentValue = parseFloat('{{ fabric.total_value }}');
+        
+        function updateSummary() {
+            const quantity = parseFloat(quantityInput.value) || 0;
+            const price = parseFloat(priceInput.value) || 0;
+            const total = quantity * price;
+            const newStock = currentStock + quantity;
+            const newValue = currentValue + total;
+            
+            document.getElementById('summaryQuantity').textContent = quantity.toFixed(2) + ' m';
+            document.getElementById('summaryPrice').textContent = price.toFixed(2);
+            document.getElementById('summaryTotal').textContent = '₹' + total.toFixed(2);
+            document.getElementById('summaryNewStock').textContent = newStock.toFixed(2) + ' m';
+            document.getElementById('summaryNewValue').textContent = '₹' + newValue.toFixed(2);
+        }
+        
+        quantityInput.addEventListener('input', updateSummary);
+        priceInput.addEventListener('input', updateSummary);
+        
+        // Initial update
+        updateSummary();
+    });
+</script>
+{% endblock %}

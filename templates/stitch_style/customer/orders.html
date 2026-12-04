@@ -1,0 +1,313 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block page_title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1"><i class="fas fa-shopping-bag me-2"></i>My Orders</h4>
+                            <p class="mb-0 opacity-75">Track and manage all your orders</p>
+                        </div>
+                        <a href="{% url 'order_add' %}?customer={{ request.user.customer.pk }}" class="btn btn-light">
+                            <i class="fas fa-plus me-2"></i>New Order
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Status Summary -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Orders</h6>
+                    <h3>{{ orders.count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card border-warning">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending</h6>
+                    <h3 class="text-warning">{{ pending_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card border-info">
+                <div class="card-body">
+                    <h6 class="text-muted">Processing</h6>
+                    <h3 class="text-info">{{ processing_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card border-success">
+                <div class="card-body">
+                    <h6 class="text-muted">Delivered</h6>
+                    <h3 class="text-success">{{ delivered_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs" id="orderTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="all-tab" data-bs-toggle="tab" href="#all" role="tab">
+                        All Orders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="pending-tab" data-bs-toggle="tab" href="#pending" role="tab">
+                        Pending
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="processing-tab" data-bs-toggle="tab" href="#processing" role="tab">
+                        Processing
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="delivered-tab" data-bs-toggle="tab" href="#delivered" role="tab">
+                        Delivered
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content" id="orderTabsContent">
+                <!-- All Orders Tab -->
+                <div class="tab-pane fade show active" id="all" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover datatable">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Tailor</th>
+                                    <th>Status</th>
+                                    <th>Payment</th>
+                                    <th>Delivery</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td><strong>#{{ order.order_number }}</strong></td>
+                                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                                    <td>
+                                        {% if order.tailor %}
+                                            <span class="badge bg-info">{{ order.tailor.name }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Assigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ order.status_color }}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if order.payment_status == 'COMPLETED' %}success{% elif order.payment_status == 'PARTIAL' %}warning{% else %}danger{% endif %}">
+                                            {{ order.get_payment_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {{ order.delivery_date|date:"d M Y" }}
+                                        {% if order.is_overdue %}
+                                            <i class="fas fa-exclamation-circle text-danger ms-1" title="Overdue"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>₹{{ order.total_amount }}</strong></td>
+                                    <td>
+                                        <a href="{% url 'customer_order_detail' order.pk %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5">
+                                        <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+                                        <h5 class="text-muted">No orders yet</h5>
+                                        <p class="text-muted">Start by creating your first order</p>
+                                        <a href="{% url 'order_add' %}?customer={{ request.user.customer.pk }}" class="btn btn-primary">
+                                            <i class="fas fa-plus me-2"></i>Create New Order
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pending Tab -->
+                <div class="tab-pane fade" id="pending" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Tailor</th>
+                                    <th>Delivery</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                    {% if order.status == 'PENDING' %}
+                                    <tr>
+                                        <td>#{{ order.order_number }}</td>
+                                        <td>{{ order.created_at|date:"d M Y" }}</td>
+                                        <td>{{ order.tailor.name|default:"Not Assigned" }}</td>
+                                        <td>{{ order.delivery_date|date:"d M Y" }}</td>
+                                        <td>₹{{ order.total_amount }}</td>
+                                        <td>
+                                            <a href="{% url 'customer_order_detail' order.pk %}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Processing Tab -->
+                <div class="tab-pane fade" id="processing" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Tailor</th>
+                                    <th>Status</th>
+                                    <th>Delivery</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                    {% if order.status in 'MEASUREMENT,CUTTING,STITCHING,QUALITY' %}
+                                    <tr>
+                                        <td>#{{ order.order_number }}</td>
+                                        <td>{{ order.created_at|date:"d M Y" }}</td>
+                                        <td>{{ order.tailor.name }}</td>
+                                        <td><span class="badge bg-info">{{ order.get_status_display }}</span></td>
+                                        <td>{{ order.delivery_date|date:"d M Y" }}</td>
+                                        <td>
+                                            <a href="{% url 'customer_order_detail' order.pk %}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Delivered Tab -->
+                <div class="tab-pane fade" id="delivered" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Tailor</th>
+                                    <th>Delivered On</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                    {% if order.status == 'DELIVERED' %}
+                                    <tr>
+                                        <td>#{{ order.order_number }}</td>
+                                        <td>{{ order.created_at|date:"d M Y" }}</td>
+                                        <td>{{ order.tailor.name }}</td>
+                                        <td>{{ order.updated_at|date:"d M Y" }}</td>
+                                        <td>₹{{ order.total_amount }}</td>
+                                        <td>
+                                            <a href="{% url 'customer_order_detail' order.pk %}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: transform 0.3s;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(139, 69, 19, 0.15);
+    }
+    
+    .nav-tabs .nav-link {
+        color: #666;
+        border: none;
+        padding: 10px 20px;
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: #8B4513;
+        font-weight: 600;
+        border-bottom: 3px solid #8B4513;
+        background: transparent;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('.datatable').DataTable({
+            pageLength: 25,
+            order: [[1, 'desc']],
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search orders..."
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

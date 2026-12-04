@@ -1,0 +1,425 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Fabric Inventory{% endblock %}
+
+{% block page_title %}Fabric Inventory Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1"><i class="fas fa-roll me-2"></i>Fabric Inventory</h4>
+                            <p class="mb-0 opacity-75">Manage your fabric stock, purchases, and inventory</p>
+                        </div>
+                        <div>
+                            <a href="{% url 'fabric_add' %}" class="btn btn-light me-2">
+                                <i class="fas fa-plus me-2"></i>Add New Fabric
+                            </a>
+                            <a href="{% url 'fabric_purchase_list' %}" class="btn btn-outline-light">
+                                <i class="fas fa-history me-2"></i>Purchase History
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-muted mb-1">Total Fabrics</h6>
+                            <h2 class="mb-0">{{ fabrics.count }}</h2>
+                            <small class="text-success">Different fabric types</small>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="stats-icon-circle bg-primary">
+                                <i class="fas fa-tshirt text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-muted mb-1">Total Stock</h6>
+                            <h2 class="mb-0">{{ total_stock|floatformat:0 }}m</h2>
+                            <small class="text-info">Meters available</small>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="stats-icon-circle bg-info">
+                                <i class="fas fa-ruler text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-muted mb-1">Total Value</h6>
+                            <h2 class="mb-0">₹{{ total_value|floatformat:0 }}</h2>
+                            <small class="text-success">Inventory value</small>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="stats-icon-circle bg-success">
+                                <i class="fas fa-rupee-sign text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-muted mb-1">Low Stock Items</h6>
+                            <h2 class="mb-0 text-danger">{{ low_stock_count }}</h2>
+                            <small class="text-danger">Need reorder</small>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="stats-icon-circle bg-danger">
+                                <i class="fas fa-exclamation-triangle text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search fabric...">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="typeFilter">
+                        <option value="">All Fabric Types</option>
+                        {% for type in fabric_types_list %}
+                        <option value="{{ type }}">{{ type }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="stockFilter">
+                        <option value="">All Stock Levels</option>
+                        <option value="low">Low Stock (&lt; 10m)</option>
+                        <option value="medium">Medium Stock (10-50m)</option>
+                        <option value="high">High Stock (&gt; 50m)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" onclick="applyFilters()">
+                        <i class="fas fa-filter me-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fabrics Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Fabric Inventory List</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="fabricsTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fabric Name</th>
+                            <th>Type</th>
+                            <th>Color</th>
+                            <th>Stock (meters)</th>
+                            <th>Price/meter</th>
+                            <th>Total Value</th>
+                            <th>Status</th>
+                            <th>Last Purchase</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fabric in fabrics %}
+                        <tr class="fabric-row" data-type="{{ fabric.fabric_type }}" data-stock="{{ fabric.stock_meters }}">
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <strong>{{ fabric.name }}</strong>
+                                {% if fabric.stock_meters < 10 %}
+                                    <span class="badge bg-danger ms-2">Low Stock</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ fabric.get_fabric_type_display }}</span>
+                            </td>
+                            <td>
+                                <span class="badge" style="background-color: {{ fabric.color|lower }}; color: {% if fabric.color|lower == 'black' or fabric.color|lower == 'navy' or fabric.color|lower == 'brown' %}white{% else %}black{% endif %};">
+                                    {{ fabric.color }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                        <div class="progress-bar {% if fabric.stock_meters < 10 %}bg-danger{% elif fabric.stock_meters < 50 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             style="width: {{ fabric.stock_percentage }}%">
+                                        </div>
+                                    </div>
+                                    <span class="fw-bold">{{ fabric.stock_meters }}m</span>
+                                </div>
+                            </td>
+                            <td>₹{{ fabric.price_per_meter }}</td>
+                            <td>₹{{ fabric.total_value|floatformat:2 }}</td>
+                            <td>
+                                {% if fabric.stock_meters < 10 %}
+                                    <span class="badge bg-danger">Critical</span>
+                                {% elif fabric.stock_meters < 30 %}
+                                    <span class="badge bg-warning">Low</span>
+                                {% elif fabric.stock_meters < 50 %}
+                                    <span class="badge bg-info">Medium</span>
+                                {% else %}
+                                    <span class="badge bg-success">High</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% with last_purchase=fabric.purchases.last %}
+                                    {% if last_purchase %}
+                                        {{ last_purchase.purchase_date|date:"d M Y" }}
+                                    {% else %}
+                                        <span class="text-muted">Never</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'fabric_detail' fabric.pk %}" class="btn btn-info" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'fabric_edit' fabric.pk %}" class="btn btn-warning" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'fabric_purchase' fabric.pk %}" class="btn btn-success" title="Add Stock">
+                                        <i class="fas fa-plus"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-danger" title="Delete" 
+                                            onclick="confirmDelete('{{ fabric.pk }}', '{{ fabric.name }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center py-5">
+                                <i class="fas fa-roll fa-4x text-muted mb-3"></i>
+                                <h5 class="text-muted">No fabrics found</h5>
+                                <p class="text-muted">Click "Add New Fabric" to get started</p>
+                                <a href="{% url 'fabric_add' %}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>Add First Fabric
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Purchases -->
+    <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Fabric Purchases</h5>
+            <a href="{% url 'fabric_purchase_list' %}" class="btn btn-sm btn-primary">View All</a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Fabric</th>
+                            <th>Quantity</th>
+                            <th>Price/meter</th>
+                            <th>Total</th>
+                            <th>Supplier</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for purchase in recent_purchases %}
+                        <tr>
+                            <td>{{ purchase.purchase_date|date:"d M Y" }}</td>
+                            <td>
+                                <a href="{% url 'fabric_detail' purchase.fabric.pk %}">
+                                    {{ purchase.fabric.name }}
+                                </a>
+                            </td>
+                            <td>{{ purchase.quantity }}m</td>
+                            <td>₹{{ purchase.price_per_meter }}</td>
+                            <td class="fw-bold">₹{{ purchase.total_amount }}</td>
+                            <td>{{ purchase.supplier|default:"-" }}</td>
+                            <td>
+                                <a href="{% url 'fabric_purchase_detail' purchase.pk %}" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-receipt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-3">
+                                <p class="text-muted mb-0">No purchase history</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteFabricName"></strong>?</p>
+                <p class="text-danger"><small>This action cannot be undone. All purchase history will also be deleted.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="" id="deleteForm">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: transform 0.3s;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(139, 69, 19, 0.15);
+    }
+    
+    .stats-icon-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    
+    .progress {
+        background-color: #e9ecef;
+        border-radius: 10px;
+    }
+    
+    .table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+    
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+
+<script>
+    // Filter function
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const typeFilter = document.getElementById('typeFilter').value;
+        const stockFilter = document.getElementById('stockFilter').value;
+        const rows = document.querySelectorAll('.fabric-row');
+        
+        rows.forEach(row => {
+            let show = true;
+            
+            // Search filter
+            if (searchTerm) {
+                const text = row.cells[1].textContent.toLowerCase();
+                if (!text.includes(searchTerm)) {
+                    show = false;
+                }
+            }
+            
+            // Type filter
+            if (show && typeFilter) {
+                const rowType = row.dataset.type;
+                if (rowType !== typeFilter) {
+                    show = false;
+                }
+            }
+            
+            // Stock filter
+            if (show && stockFilter) {
+                const stock = parseFloat(row.dataset.stock);
+                if (stockFilter === 'low' && stock >= 10) show = false;
+                if (stockFilter === 'medium' && (stock < 10 || stock > 50)) show = false;
+                if (stockFilter === 'high' && stock <= 50) show = false;
+            }
+            
+            row.style.display = show ? '' : 'none';
+        });
+    }
+    
+    // Delete confirmation
+    function confirmDelete(fabricId, fabricName) {
+        document.getElementById('deleteFabricName').textContent = fabricName;
+        document.getElementById('deleteForm').action = `/fabrics/${fabricId}/delete/`;
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+    
+    // Search on enter key
+    document.getElementById('searchInput').addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            applyFilters();
+        }
+    });
+    
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+        new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+</script>
+{% endblock %}

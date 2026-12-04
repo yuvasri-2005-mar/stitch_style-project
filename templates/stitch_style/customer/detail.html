@@ -1,0 +1,258 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}{{ customer.name }} - Details{% endblock %}
+
+{% block page_title %}Customer Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Customer Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                    {{ customer.name|first|upper }}
+                                </div>
+                                <div>
+                                    <h3 class="mb-1">{{ customer.name }}</h3>
+                                    <p class="text-muted mb-0">
+                                        <i class="fas fa-id-card me-1"></i>ID: CUST{{ customer.id|stringformat:"04d" }} |
+                                        <i class="fas fa-calendar me-1"></i>Member since {{ customer.created_at|date:"M Y" }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{% url 'customer_edit' customer.pk %}" class="btn btn-warning">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </a>
+                            <a href="{% url 'order_add' %}?customer={{ customer.pk }}" class="btn btn-success">
+                                <i class="fas fa-plus me-1"></i>New Order
+                            </a>
+                            <a href="{% url 'measurement_add' customer.pk %}" class="btn btn-info">
+                                <i class="fas fa-ruler me-1"></i>Add Measurements
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Orders</h6>
+                    <h3>{{ orders.count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending Orders</h6>
+                    <h3>{{ pending_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Completed Orders</h6>
+                    <h3>{{ completed_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Measurements</h6>
+                    <h3>{{ measurements.count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contact Information -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-address-card me-2"></i>Contact Information
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th><i class="fas fa-phone text-primary"></i></th>
+                            <td><a href="tel:{{ customer.phone }}">{{ customer.phone }}</a></td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-envelope text-primary"></i></th>
+                            <td>
+                                {% if customer.email %}
+                                    <a href="mailto:{{ customer.email }}">{{ customer.email }}</a>
+                                {% else %}
+                                    <span class="text-muted">Not provided</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-venus-mars text-primary"></i></th>
+                            <td>{{ customer.get_gender_display }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-map-marker-alt text-primary"></i></th>
+                            <td>{{ customer.address|linebreaksbr }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line me-2"></i>Order Statistics
+                </div>
+                <div class="card-body">
+                    <canvas id="orderChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-shopping-cart me-2"></i>Recent Orders
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Tailor</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td><strong>{{ order.order_number }}</strong></td>
+                            <td>{{ order.created_at|date:"d M Y" }}</td>
+                            <td>{{ order.tailor.name|default:"Not Assigned" }}</td>
+                            <td>
+                                <span class="badge bg-{% if order.status == 'PENDING' %}warning{% elif order.status == 'DELIVERED' %}success{% elif order.status == 'CANCELLED' %}danger{% else %}info{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if order.payment_status == 'COMPLETED' %}success{% elif order.payment_status == 'PENDING' %}warning{% else %}info{% endif %}">
+                                    {{ order.get_payment_status_display }}
+                                </span>
+                            </td>
+                            <td>₹{{ order.total_amount }}</td>
+                            <td>
+                                <a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No orders yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Measurement History -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-ruler me-2"></i>Measurement History
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for measurement in measurements %}
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-calendar text-primary me-1"></i>
+                                {{ measurement.date_taken|date:"d M Y" }}
+                            </h6>
+                            <hr>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small>Chest</small>
+                                    <h6>{{ measurement.chest }}"</h6>
+                                </div>
+                                <div class="col-6">
+                                    <small>Waist</small>
+                                    <h6>{{ measurement.waist }}"</h6>
+                                </div>
+                                <div class="col-6">
+                                    <small>Hips</small>
+                                    <h6>{{ measurement.hips }}"</h6>
+                                </div>
+                                <div class="col-6">
+                                    <small>Length</small>
+                                    <h6>{{ measurement.shirt_length }}"</h6>
+                                </div>
+                            </div>
+                            <a href="{% url 'measurement_detail' measurement.pk %}" class="btn btn-sm btn-outline-primary w-100 mt-2">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-4">
+                    <i class="fas fa-ruler fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No measurements recorded yet</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var ctx = document.getElementById('orderChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [{% for order in orders|slice:":6" %}'{{ order.created_at|date:"M" }}',{% endfor %}],
+            datasets: [{
+                label: 'Order Amount',
+                data: [{% for order in orders|slice:":6" %}{{ order.total_amount }},{% endfor %}],
+                borderColor: '#8B4513',
+                backgroundColor: 'rgba(139, 69, 19, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

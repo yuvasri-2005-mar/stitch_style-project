@@ -1,0 +1,367 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}My Measurements{% endblock %}
+
+{% block page_title %}Measurements Taken{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1"><i class="fas fa-ruler me-2"></i>Measurements Taken</h4>
+                            <p class="mb-0 opacity-75">History of all measurements you've recorded</p>
+                        </div>
+                        <div>
+                            <span class="badge bg-light text-dark p-3">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Total: {{ measurements|length }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter and Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search by customer name...">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="dateFilter">
+                        <option value="all">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" onclick="applyFilters()">
+                        <i class="fas fa-search me-2"></i>Apply Filters
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-success w-100" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel me-2"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Measurements Grid -->
+    <div class="row" id="measurementsGrid">
+        {% for measurement in measurements %}
+        <div class="col-md-6 col-lg-4 mb-4 measurement-card-wrapper" 
+             data-customer="{{ measurement.customer.name|lower }}"
+             data-date="{{ measurement.date_taken|date:'Y-m-d' }}">
+            <div class="card measurement-card h-100">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="fas fa-calendar-alt text-primary me-2"></i>
+                        <strong>{{ measurement.date_taken|date:"d M Y" }}</strong>
+                    </div>
+                    <span class="badge bg-info">ID: #{{ measurement.id }}</span>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-3">
+                        <i class="fas fa-user me-2 text-primary"></i>
+                        {{ measurement.customer.name }}
+                        <br>
+                        <small class="text-muted">{{ measurement.customer.phone }}</small>
+                    </h6>
+                    
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Chest</small>
+                                <strong>{{ measurement.chest }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Waist</small>
+                                <strong>{{ measurement.waist }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Hips</small>
+                                <strong>{{ measurement.hips }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Shoulder</small>
+                                <strong>{{ measurement.shoulder }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Sleeve</small>
+                                <strong>{{ measurement.sleeve_length }}"</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="measurement-item">
+                                <small>Length</small>
+                                <strong>{{ measurement.pant_length }}"</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if measurement.order %}
+                    <div class="alert alert-info py-2 small mb-2">
+                        <i class="fas fa-shopping-bag me-1"></i>
+                        Order: #{{ measurement.order.order_number }}
+                    </div>
+                    {% endif %}
+
+                    {% if measurement.notes %}
+                    <div class="small text-muted">
+                        <i class="fas fa-sticky-note me-1"></i>
+                        {{ measurement.notes|truncatechars:50 }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-between">
+                    <a href="{% url 'measurement_detail' measurement.pk %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                    <a href="{% url 'measurement_edit' measurement.pk %}" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <button type="button" class="btn btn-outline-danger btn-sm" 
+                            onclick="confirmDelete('{{ measurement.pk }}', '{{ measurement.customer.name }}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-ruler fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">No measurements taken yet</h5>
+                    <p class="text-muted">Start by adding measurements for a customer</p>
+                    <a href="{% url 'customer_list' %}" class="btn btn-primary">
+                        <i class="fas fa-users me-2"></i>View Customers
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if measurements.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if measurements.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ measurements.previous_page_number }}">Previous</a>
+                </li>
+            {% endif %}
+
+            {% for i in measurements.paginator.page_range %}
+                {% if measurements.number == i %}
+                    <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if measurements.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ measurements.next_page_number }}">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete measurement for <strong id="deleteCustomerName"></strong>?</p>
+                <p class="text-danger"><small>This action cannot be undone.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="" id="deleteForm">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #17a2b8 0%, #0dcaf0 100%);
+    }
+    
+    .measurement-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .measurement-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(23, 162, 184, 0.15);
+    }
+    
+    .measurement-item {
+        background: #f8f9fa;
+        padding: 5px;
+        border-radius: 5px;
+        text-align: center;
+    }
+    
+    .measurement-item small {
+        font-size: 9px;
+        display: block;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .measurement-item strong {
+        font-size: 14px;
+    }
+    
+    .card-footer {
+        border-top: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .pagination .page-link {
+        color: #8B4513;
+    }
+    
+    .pagination .active .page-link {
+        background-color: #8B4513;
+        border-color: #8B4513;
+        color: white;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    function confirmDelete(measurementId, customerName) {
+        document.getElementById('deleteCustomerName').textContent = customerName;
+        document.getElementById('deleteForm').action = `/tailor/measurement/${measurementId}/delete/`;
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const dateFilter = document.getElementById('dateFilter').value;
+        const cards = document.querySelectorAll('.measurement-card-wrapper');
+        
+        cards.forEach(card => {
+            let showCard = true;
+            
+            // Search filter
+            if (searchTerm) {
+                const customer = card.dataset.customer;
+                if (!customer.includes(searchTerm)) {
+                    showCard = false;
+                }
+            }
+            
+            // Date filter
+            if (showCard && dateFilter !== 'all') {
+                const cardDate = new Date(card.dataset.date);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                if (dateFilter === 'today') {
+                    const cardDateStr = cardDate.toDateString();
+                    const todayStr = today.toDateString();
+                    if (cardDateStr !== todayStr) {
+                        showCard = false;
+                    }
+                } else if (dateFilter === 'week') {
+                    const weekAgo = new Date(today);
+                    weekAgo.setDate(weekAgo.getDate() - 7);
+                    if (cardDate < weekAgo) {
+                        showCard = false;
+                    }
+                } else if (dateFilter === 'month') {
+                    const monthAgo = new Date(today);
+                    monthAgo.setMonth(monthAgo.getMonth() - 1);
+                    if (cardDate < monthAgo) {
+                        showCard = false;
+                    }
+                }
+            }
+            
+            card.style.display = showCard ? 'block' : 'none';
+        });
+    }
+
+    function exportToExcel() {
+        // Create CSV content
+        let csv = "Date,Customer Name,Phone,Chest,Waist,Hips,Shoulder,Sleeve Length,Pant Length\n";
+        
+        {% for measurement in measurements %}
+        csv += "{{ measurement.date_taken|date:'Y-m-d' }},";
+        csv += "{{ measurement.customer.name }},";
+        csv += "{{ measurement.customer.phone }},";
+        csv += "{{ measurement.chest }},";
+        csv += "{{ measurement.waist }},";
+        csv += "{{ measurement.hips }},";
+        csv += "{{ measurement.shoulder }},";
+        csv += "{{ measurement.sleeve_length }},";
+        csv += "{{ measurement.pant_length }}\n";
+        {% endfor %}
+        
+        // Download CSV
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'measurements_export.csv';
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+
+    // Live search
+    document.getElementById('searchInput').addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            applyFilters();
+        }
+    });
+
+    // Auto-hide alerts
+    setTimeout(function() {
+        document.querySelectorAll('.alert').forEach(function(alert) {
+            alert.style.transition = 'opacity 0.5s';
+            alert.style.opacity = '0';
+            setTimeout(function() {
+                alert.remove();
+            }, 500);
+        });
+    }, 5000);
+</script>
+{% endblock %}
+{% endblock %}

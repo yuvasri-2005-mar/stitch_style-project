@@ -1,0 +1,198 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Measurement Details{% endblock %}
+
+{% block page_title %}Measurement Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1"><i class="fas fa-ruler me-2"></i>Measurement Details</h4>
+                            <p class="mb-0 opacity-75">Recorded on {{ measurement.date_taken|date:"F d, Y" }}</p>
+                        </div>
+                        <a href="{% url 'customer_view_measurements' %}" class="btn btn-light">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Measurements
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Measurement Card -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-ruler me-2 text-primary"></i>Body Measurements</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Upper Body -->
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2 mb-3">Upper Body</h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="120">Chest:</th>
+                                    <td><strong>{{ measurement.chest }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Shoulder:</th>
+                                    <td><strong>{{ measurement.shoulder }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Neck:</th>
+                                    <td><strong>{{ measurement.neck|default:"--" }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Sleeve Length:</th>
+                                    <td><strong>{{ measurement.sleeve_length }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Sleeve Width:</th>
+                                    <td><strong>{{ measurement.sleeve_width|default:"--" }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Shirt Length:</th>
+                                    <td><strong>{{ measurement.shirt_length|default:"--" }}"</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <!-- Lower Body -->
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2 mb-3">Lower Body</h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="120">Waist:</th>
+                                    <td><strong>{{ measurement.waist }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Hips:</th>
+                                    <td><strong>{{ measurement.hips }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Thigh:</th>
+                                    <td><strong>{{ measurement.thigh|default:"--" }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Knee:</th>
+                                    <td><strong>{{ measurement.knee|default:"--" }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Bottom:</th>
+                                    <td><strong>{{ measurement.bottom|default:"--" }}"</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Pant Length:</th>
+                                    <td><strong>{{ measurement.pant_length }}"</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dress & Fabric Details -->
+            {% if measurement.dress_category or measurement.fabric_type %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tshirt me-2 text-warning"></i>Dress & Fabric Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if measurement.dress_category %}
+                        <div class="col-md-4">
+                            <label class="text-muted">Dress Category</label>
+                            <p class="fw-bold">{{ measurement.dress_category.get_name_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if measurement.fabric_type %}
+                        <div class="col-md-4">
+                            <label class="text-muted">Fabric Type</label>
+                            <p class="fw-bold">{{ measurement.fabric_type.get_name_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if measurement.fabric_quantity %}
+                        <div class="col-md-4">
+                            <label class="text-muted">Fabric Quantity</label>
+                            <p class="fw-bold">{{ measurement.fabric_quantity }} meters</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Information Sidebar -->
+        <div class="col-md-4">
+            <!-- Tailor Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user me-2 text-success"></i>Recorded By</h5>
+                </div>
+                <div class="card-body">
+                    {% if measurement.tailor %}
+                    <div class="text-center mb-3">
+                        <div class="avatar-circle mx-auto mb-2">
+                            {{ measurement.tailor.name|first|upper }}
+                        </div>
+                        <h5>{{ measurement.tailor.name }}</h5>
+                        <span class="badge bg-info">{{ measurement.tailor.get_specialization_display }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-grid">
+                        <a href="{% url 'customer_view_tailor' measurement.tailor.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-user me-2"></i>View Tailor Profile
+                        </a>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center mb-0">Tailor information not available</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Notes -->
+            {% if measurement.notes %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-sticky-note me-2 text-info"></i>Notes</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ measurement.notes|linebreaksbr }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #8B4513, #D2691E);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: bold;
+        color: white;
+        margin: 0 auto;
+    }
+    
+    .table th {
+        font-weight: 500;
+        color: #666;
+        border-top: none;
+    }
+</style>
+{% endblock %}

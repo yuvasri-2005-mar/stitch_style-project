@@ -1,0 +1,375 @@
+{% extends 'stitch_style/base.html' %}
+{% load static %}
+
+{% block title %}{% if measurement %}Edit{% else %}Add{% endif %} Measurement{% endblock %}
+
+{% block page_title %}{% if measurement %}Edit{% else %}Add{% endif %} Measurement{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ruler me-2"></i>
+                        {% if measurement %}Edit Measurement for{% else %}Add New Measurement for{% endif %} {{ customer.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Customer Info Summary -->
+                    <div class="alert alert-info mb-4">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <small class="text-muted d-block">Customer Name</small>
+                                <strong>{{ customer.name }}</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted d-block">Phone</small>
+                                <strong>{{ customer.phone }}</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted d-block">Previous Measurements</small>
+                                <strong>{{ previous_count }} records</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted d-block">Last Measurement</small>
+                                <strong>{{ last_measurement_date|default:"Never" }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Copy from Previous -->
+                    {% if previous_measurement %}
+                    <div class="alert alert-warning mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-copy me-2"></i>
+                                <strong>Previous measurement from {{ previous_measurement.date_taken|date:"d M Y" }} available</strong>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-warning" onclick="copyPreviousMeasurements()">
+                                <i class="fas fa-copy me-1"></i>Copy Previous
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" id="measurementForm" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Link to Order (Optional) -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Link to Order (Optional)</label>
+                            <select name="order" class="form-select select2">
+                                <option value="">-- No Order --</option>
+                                {% for order in customer_orders %}
+                                <option value="{{ order.pk }}" {% if selected_order == order.pk %}selected{% endif %}>
+                                    #{{ order.order_number }} - {{ order.created_at|date:"d M Y" }} ({{ order.get_status_display }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Link this measurement to a specific order</small>
+                        </div>
+
+                        <div class="row">
+                            <!-- Upper Body Measurements -->
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-user me-2 text-primary"></i>Upper Body Measurements (inches)
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Chest *</label>
+                                        <input type="number" name="chest" class="form-control" step="0.1" 
+                                               value="{{ measurement.chest|default:'' }}" required>
+                                        <div class="invalid-feedback">Please enter chest measurement</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Shoulder *</label>
+                                        <input type="number" name="shoulder" class="form-control" step="0.1" 
+                                               value="{{ measurement.shoulder|default:'' }}" required>
+                                        <div class="invalid-feedback">Please enter shoulder measurement</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Neck</label>
+                                        <input type="number" name="neck" class="form-control" step="0.1" 
+                                               value="{{ measurement.neck|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Sleeve Length *</label>
+                                        <input type="number" name="sleeve_length" class="form-control" step="0.1" 
+                                               value="{{ measurement.sleeve_length|default:'' }}" required>
+                                        <div class="invalid-feedback">Please enter sleeve length</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Sleeve Width</label>
+                                        <input type="number" name="sleeve_width" class="form-control" step="0.1" 
+                                               value="{{ measurement.sleeve_width|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Shirt Length</label>
+                                        <input type="number" name="shirt_length" class="form-control" step="0.1" 
+                                               value="{{ measurement.shirt_length|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Lower Body Measurements -->
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-user me-2 text-success"></i>Lower Body Measurements (inches)
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Waist *</label>
+                                        <input type="number" name="waist" class="form-control" step="0.1" 
+                                               value="{{ measurement.waist|default:'' }}" required>
+                                        <div class="invalid-feedback">Please enter waist measurement</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Hips *</label>
+                                        <input type="number" name="hips" class="form-control" step="0.1" 
+                                               value="{{ measurement.hips|default:'' }}" required>
+                                        <div class="invalid-feedback">Please enter hip measurement</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Thigh</label>
+                                        <input type="number" name="thigh" class="form-control" step="0.1" 
+                                               value="{{ measurement.thigh|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Knee</label>
+                                        <input type="number" name="knee" class="form-control" step="0.1" 
+                                               value="{{ measurement.knee|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Bottom</label>
+                                        <input type="number" name="bottom" class="form-control" step="0.1" 
+                                               value="{{ measurement.bottom|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Pant Length *</label>
+                                        <input type="number" name="pant_length" class="form-control" step="0.1" 
+                                               value="{{ measurement.pant_length|default:'' }}" required>
+                                        <div class="invalid-feedback">Please enter pant length</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fabric & Style Details -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">
+                            <i class="fas fa-tshirt me-2 text-warning"></i>Fabric & Style Details
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Fabric Type</label>
+                                <select name="fabric_type" class="form-select">
+                                    <option value="">Select Fabric</option>
+                                    <option value="Cotton" {% if measurement.fabric_type == 'Cotton' %}selected{% endif %}>Cotton</option>
+                                    <option value="Silk" {% if measurement.fabric_type == 'Silk' %}selected{% endif %}>Silk</option>
+                                    <option value="Linen" {% if measurement.fabric_type == 'Linen' %}selected{% endif %}>Linen</option>
+                                    <option value="Wool" {% if measurement.fabric_type == 'Wool' %}selected{% endif %}>Wool</option>
+                                    <option value="Polyester" {% if measurement.fabric_type == 'Polyester' %}selected{% endif %}>Polyester</option>
+                                    <option value="Blend" {% if measurement.fabric_type == 'Blend' %}selected{% endif %}>Blended</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Fabric Quantity (meters)</label>
+                                <input type="number" name="fabric_quantity" class="form-control" step="0.1" 
+                                       value="{{ measurement.fabric_quantity|default:'' }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Lining Fabric</label>
+                                <input type="text" name="lining_fabric" class="form-control" 
+                                       value="{{ measurement.lining_fabric|default:'' }}" placeholder="e.g., Polyester">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Thread Color</label>
+                                <input type="text" name="thread_color" class="form-control" 
+                                       value="{{ measurement.thread_color|default:'' }}" placeholder="e.g., Black">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Buttons</label>
+                                <input type="text" name="buttons" class="form-control" 
+                                       value="{{ measurement.buttons|default:'' }}" placeholder="e.g., 4 brown">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Price (₹)</label>
+                                <input type="number" name="price" class="form-control" step="0.01" 
+                                       value="{{ measurement.price|default:'' }}">
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Additional Notes</label>
+                            <textarea name="notes" class="form-control" rows="3" 
+                                      placeholder="Any special instructions, fitting notes, or comments...">{{ measurement.notes|default:'' }}</textarea>
+                        </div>
+
+                        <!-- Measurement Summary Preview -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6 class="mb-3"><i class="fas fa-eye me-2"></i>Measurement Summary Preview</h6>
+                                <div class="row" id="summaryPreview">
+                                    <div class="col-md-3">
+                                        <small>Chest</small>
+                                        <div class="fw-bold" id="previewChest">--</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <small>Waist</small>
+                                        <div class="fw-bold" id="previewWaist">--</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <small>Hips</small>
+                                        <div class="fw-bold" id="previewHips">--</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <small>Shoulder</small>
+                                        <div class="fw-bold" id="previewShoulder">--</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% if measurement %}{% url 'measurement_detail' measurement.pk %}{% else %}{% url 'customer_detail' customer.pk %}{% endif %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>{% if measurement %}Update{% else %}Save{% endif %} Measurement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Previous Measurements Modal -->
+<div class="modal fade" id="previousMeasurementsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Previous Measurements</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Chest</th>
+                                <th>Waist</th>
+                                <th>Hips</th>
+                                <th>Shoulder</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prev in previous_measurements %}
+                            <tr>
+                                <td>{{ prev.date_taken|date:"d M Y" }}</td>
+                                <td>{{ prev.chest }}"</td>
+                                <td>{{ prev.waist }}"</td>
+                                <td>{{ prev.hips }}"</td>
+                                <td>{{ prev.shoulder }}"</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="usePrevious({{ prev.id }})">
+                                        Use This
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+
+    // Live preview update
+    document.querySelectorAll('input[name="chest"], input[name="waist"], input[name="hips"], input[name="shoulder"]').forEach(input => {
+        input.addEventListener('input', function() {
+            document.getElementById('preview' + this.name.charAt(0).toUpperCase() + this.name.slice(1)).textContent = this.value ? this.value + '"' : '--';
+        });
+    });
+
+    // Copy previous measurement
+    function copyPreviousMeasurements() {
+        {% if previous_measurement %}
+        document.querySelector('input[name="chest"]').value = {{ previous_measurement.chest }};
+        document.querySelector('input[name="waist"]').value = {{ previous_measurement.waist }};
+        document.querySelector('input[name="hips"]').value = {{ previous_measurement.hips }};
+        document.querySelector('input[name="shoulder"]').value = {{ previous_measurement.shoulder }};
+        document.querySelector('input[name="sleeve_length"]').value = {{ previous_measurement.sleeve_length }};
+        document.querySelector('input[name="pant_length"]').value = {{ previous_measurement.pant_length }};
+        
+        // Trigger preview update
+        document.querySelectorAll('input').forEach(input => {
+            if (input.name) {
+                let event = new Event('input', { bubbles: true });
+                input.dispatchEvent(event);
+            }
+        });
+        
+        showToast('Previous measurements copied!', 'success');
+        {% endif %}
+    }
+
+    function usePrevious(measurementId) {
+        fetch(`/api/measurements/${measurementId}/`)
+            .then(response => response.json())
+            .then(data => {
+                Object.keys(data).forEach(key => {
+                    let input = document.querySelector(`[name="${key}"]`);
+                    if (input && key !== 'id' && key !== 'date_taken') {
+                        input.value = data[key];
+                        let event = new Event('input', { bubbles: true });
+                        input.dispatchEvent(event);
+                    }
+                });
+                $('#previousMeasurementsModal').modal('hide');
+                showToast('Measurements loaded successfully!', 'success');
+            });
+    }
+
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-white bg-${type} border-0 position-fixed bottom-0 end-0 m-3`;
+        toast.setAttribute('role', 'alert');
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">${message}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        document.body.appendChild(toast);
+        new bootstrap.Toast(toast).show();
+        setTimeout(() => toast.remove(), 3000);
+    }
+</script>
+{% endblock %}

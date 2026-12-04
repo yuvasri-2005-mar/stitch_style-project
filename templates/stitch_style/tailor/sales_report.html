@@ -1,0 +1,486 @@
+{% extends 'stitch_style/base.html' %}
+{% load static %}
+
+{% block title %}My Sales Report - {{ tailor.name }}{% endblock %}
+
+{% block page_title %}My Sales Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1"><i class="fas fa-chart-line me-2"></i>My Sales Report</h4>
+                            <p class="mb-0 opacity-75">{{ tailor.name }} - {{ tailor.get_specialization_display }}</p>
+                        </div>
+                        <div>
+                            <button onclick="window.print()" class="btn btn-light me-2">
+                                <i class="fas fa-print me-2"></i>Print
+                            </button>
+                            <a href="{% url 'tailor_export_sales' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-outline-light">
+                                <i class="fas fa-file-excel me-2"></i>Export
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-filter me-2"></i>Apply Filter
+                    </button>
+                    <a href="{% url 'tailor_sales_report' %}" class="btn btn-secondary">
+                        <i class="fas fa-redo me-2"></i>Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Orders</h6>
+                            <h2 class="mb-0">{{ total_orders }}</h2>
+                            <small class="text-info">All orders in period</small>
+                        </div>
+                        <div class="stats-icon bg-primary">
+                            <i class="fas fa-shopping-bag text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Completed Orders</h6>
+                            <h2 class="mb-0">{{ completed_orders }}</h2>
+                            <small class="text-success">{{ completed_orders|default:0 }} delivered</small>
+                        </div>
+                        <div class="stats-icon bg-success">
+                            <i class="fas fa-check-circle text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Revenue</h6>
+                            <h2 class="mb-0">₹{{ total_revenue|floatformat:0 }}</h2>
+                            <small class="text-success">From delivered orders</small>
+                        </div>
+                        <div class="stats-icon bg-warning">
+                            <i class="fas fa-rupee-sign text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Your Earnings</h6>
+                            <h2 class="mb-0">₹{{ estimated_earnings|floatformat:0 }}</h2>
+                            <small class="text-info">{{ commission_percentage }}% commission</small>
+                        </div>
+                        <div class="stats-icon bg-info">
+                            <i class="fas fa-wallet text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row Stats -->
+    <div class="row mb-4">
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending</h6>
+                    <h3>{{ pending_orders }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">In Progress</h6>
+                    <h3>{{ in_progress }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Cancelled</h6>
+                    <h3 class="text-danger">{{ cancelled_orders }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Measurements</h6>
+                    <h3>{{ measurements_taken }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Avg Order</h6>
+                    <h3>₹{{ avg_order_value|floatformat:0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending Pay</h6>
+                    <h3 class="text-danger">₹{{ total_pending_payments|floatformat:0 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row - REDUCED SIZE -->
+    <div class="row mb-4">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header py-2">
+                    <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Monthly Performance</h6>
+                </div>
+                <div class="card-body py-2">
+                    <canvas id="monthlyChart" style="max-height: 200px; width: 100%;"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header py-2">
+                    <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Orders by Category</h6>
+                </div>
+                <div class="card-body py-2">
+                    <canvas id="categoryChart" style="max-height: 180px; width: 100%;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders by Category Table -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header py-2">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Orders by Dress Category</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th class="text-center">Orders</th>
+                                    <th class="text-end">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in orders_by_category %}
+                                <tr>
+                                    <td>{{ item.dress_category__name|default:"Not Specified" }}</td>
+                                    <td class="text-center">{{ item.count }}</td>
+                                    <td class="text-end">₹{{ item.revenue|floatformat:0 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No data available</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Breakdown Table -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header py-2">
+                    <h6 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Monthly Breakdown</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th class="text-center">Orders</th>
+                                    <th class="text-center">Completed</th>
+                                    <th class="text-end">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for month in monthly_data %}
+                                <tr>
+                                    <td>{{ month.month }}</td>
+                                    <td class="text-center">{{ month.orders }}</td>
+                                    <td class="text-center">{{ month.completed }}</td>
+                                    <td class="text-end">₹{{ month.revenue|floatformat:0 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No data available</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders Table -->
+    <div class="card">
+        <div class="card-header py-2">
+            <h6 class="mb-0"><i class="fas fa-list me-2"></i>Recent Orders in this Period</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders|slice:":10" %}
+                        <tr>
+                            <td><strong>#{{ order.order_number }}</strong></td>
+                            <td>{{ order.customer.name }}</td>
+                            <td>{{ order.created_at|date:"d M Y" }}</td>
+                            <td>{{ order.dress_category.get_name_display|default:"-" }}</td>
+                            <td>
+                                <span class="badge bg-{% if order.status == 'DELIVERED' %}success{% elif order.status == 'PENDING' %}warning{% elif order.status == 'CANCELLED' %}danger{% else %}info{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td>₹{{ order.total_amount }}</td>
+                            <td>
+                                <a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No orders found in this period</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: transform 0.3s;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(139, 69, 19, 0.15);
+    }
+    
+    .stats-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    
+    .card-header {
+        padding: 0.5rem 1rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    canvas {
+        max-height: 200px !important;
+    }
+    
+    @media print {
+        .btn, .card-header, footer, .sidebar {
+            display: none !important;
+        }
+    }
+</style>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Monthly Chart - with smaller size
+        const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(monthlyCtx, {
+            type: 'bar',
+            data: {
+                labels: [{% for month in monthly_data %}'{{ month.month|slice:":3" }}',{% endfor %}],
+                datasets: [{
+                    label: 'Orders',
+                    data: [{% for month in monthly_data %}{{ month.orders }},{% endfor %}],
+                    backgroundColor: '#8B4513',
+                    borderRadius: 5,
+                    yAxisID: 'y',
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.7
+                }, {
+                    label: 'Revenue (₹)',
+                    data: [{% for month in monthly_data %}{{ month.revenue }},{% endfor %}],
+                    backgroundColor: '#28a745',
+                    borderRadius: 5,
+                    yAxisID: 'y1',
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            display: true,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            stepSize: 1,
+                            font: {
+                                size: 10
+                            }
+                        }
+                    },
+                    y1: {
+                        beginAtZero: true,
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value;
+                            },
+                            font: {
+                                size: 9
+                            }
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 9
+                            },
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    }
+                }
+            }
+        });
+
+        // Category Chart - smaller size
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: [{% for item in orders_by_category %}'{{ item.dress_category__name|default:"Other"|slice:":8" }}',{% endfor %}],
+                datasets: [{
+                    data: [{% for item in orders_by_category %}{{ item.count }},{% endfor %}],
+                    backgroundColor: ['#8B4513', '#D2691E', '#F4A460', '#2C1810', '#28a745', '#17a2b8', '#ffc107'],
+                    borderWidth: 0,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 10,
+                            padding: 8,
+                            font: {
+                                size: 9
+                            }
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

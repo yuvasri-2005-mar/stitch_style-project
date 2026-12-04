@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stitch & Style - {% block title %}Premium Tailoring System{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+    <!-- Select2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    
+    <style>
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #D2691E;
+            --accent-color: #F4A460;
+            --dark-color: #2C1810;
+            --light-color: #FFF8F0;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar.collapsed .sidebar-text,
+        .sidebar.collapsed .logo-text {
+            display: none;
+        }
+        
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .sidebar.collapsed .nav-link i {
+            margin-right: 0;
+            font-size: 1.5rem;
+        }
+        
+        .sidebar-header {
+            padding: 1.5rem;
+            background: rgba(0,0,0,0.2);
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+        }
+        
+        .user-info {
+            padding: 1rem;
+            background: rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .user-details {
+            overflow: hidden;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .user-role {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+        
+        .nav-menu {
+            padding: 1rem 0;
+        }
+        
+        .nav-section {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 1rem;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            position: relative;
+        }
+        
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--accent-color);
+        }
+        
+        .nav-link i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .nav-link .badge {
+            margin-left: auto;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+        
+        /* Top Navbar */
+        .top-navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-sidebar:hover {
+            transform: scale(1.1);
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin: 0 0 0 1rem;
+        }
+        
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .notification-dropdown {
+            position: relative;
+        }
+        
+        .notification-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #666;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+        }
+        
+        .notification-btn:hover {
+            color: var(--primary-color);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            padding: 0.5rem 0;
+            min-width: 280px;
+        }
+        
+        .dropdown-header {
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            border-bottom: 1px solid #e1e1e1;
+        }
+        
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            transition: all 0.3s;
+            white-space: normal;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+        
+        .dropdown-item:hover {
+            background: var(--light-color);
+            color: var(--primary-color);
+        }
+        
+        .dropdown-item i {
+            width: 20px;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+        
+        .notification-time {
+            font-size: 0.7rem;
+            color: #999;
+            display: block;
+            margin-top: 0.2rem;
+        }
+        
+        .user-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            transition: background 0.3s;
+        }
+        
+        .user-dropdown-toggle:hover {
+            background: #f5f5f5;
+        }
+        
+        .user-dropdown-avatar {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .user-dropdown-info {
+            line-height: 1.3;
+        }
+        
+        .user-dropdown-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .user-dropdown-role {
+            font-size: 0.75rem;
+            color: #666;
+        }
+        
+        /* Content Area */
+        .content-area {
+            padding: 2rem;
+            flex: 1;
+        }
+        
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(139, 69, 19, 0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: 600;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+        
+        .card-header i {
+            margin-right: 8px;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .card-footer {
+            background: #f8f9fa;
+            border-top: 1px solid #e1e1e1;
+            padding: 1rem 1.5rem;
+        }
+        
+        /* Stats Cards */
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(139, 69, 19, 0.03);
+            transform: rotate(45deg);
+            transition: all 0.3s;
+        }
+        
+        .stats-card:hover::before {
+            transform: rotate(45deg) translate(10%, 10%);
+        }
+        
+        .stats-icon {
+            font-size: 3rem;
+            opacity: 0.2;
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+        }
+        
+        .stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        
+        .stats-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.3);
+            color: white;
+        }
+        
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8, #0dcaf0);
+            border: none;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            border: none;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            border: none;
+        }
+        
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background: var(--dark-color);
+            color: white;
+            font-weight: 500;
+            border: none;
+            padding: 1rem;
+            white-space: nowrap;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s;
+        }
+        
+        .table tbody tr:hover {
+            background: var(--light-color);
+        }
+        
+        .table td {
+            padding: 1rem;
+            vertical-align: middle;
+        }
+        
+        .table .btn-group {
+            white-space: nowrap;
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 0.5rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+        
+        .badge-pending { background: var(--warning-color); color: #000; }
+        .badge-processing { background: var(--info-color); color: white; }
+        .badge-completed { background: var(--success-color); color: white; }
+        .badge-delivered { background: var(--primary-color); color: white; }
+        .badge-cancelled { background: var(--danger-color); color: white; }
+        
+        /* Forms */
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(139, 69, 19, 0.25);
+            outline: none;
+        }
+        
+        /* Measurement Grid */
+        .measurement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .measurement-item {
+            background: var(--light-color);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .measurement-item h6 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .measurement-item p {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0;
+        }
+        
+        /* Alerts */
+        .alert {
+            border-radius: 10px;
+            border: none;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+        
+        /* Progress Bar */
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+            background: #e1e1e1;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 5px;
+        }
+        
+        /* Modal */
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 1.5rem;
+        }
+        
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        
+        .modal-footer {
+            border-top: 1px solid #e1e1e1;
+            padding: 1.5rem;
+        }
+        
+        /* Footer */
+        .footer {
+            background: white;
+            padding: 1rem 2rem;
+            text-align: center;
+            border-top: 1px solid #e1e1e1;
+            margin-top: auto;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        /* Loading Spinner */
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .spinner-overlay.show {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                left: -280px;
+            }
+            
+            .sidebar.mobile-show {
+                left: 0;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .main-content.expanded {
+                margin-left: 0;
+            }
+            
+            .top-navbar {
+                padding: 1rem;
+            }
+            
+            .page-title {
+                font-size: 1.2rem;
+            }
+            
+            .content-area {
+                padding: 1rem;
+            }
+            
+            .user-dropdown-info {
+                display: none;
+            }
+        }
+        
+        /* Print Styles */
+        @media print {
+            .sidebar, .top-navbar, .footer, .btn, .no-print, .modal {
+                display: none !important;
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+            
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+                break-inside: avoid;
+            }
+            
+            table {
+                break-inside: auto;
+            }
+            
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+        
+        /* Animation Classes */
+        .fade-enter {
+            opacity: 0;
+        }
+        
+        .fade-enter-active {
+            opacity: 1;
+            transition: opacity 300ms ease-in;
+        }
+        
+        .fade-exit {
+            opacity: 1;
+        }
+        
+        .fade-exit-active {
+            opacity: 0;
+            transition: opacity 300ms ease-in;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="spinner-overlay" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+    
+    {% if user.is_authenticated %}
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-cut logo-icon"></i>
+            <div class="logo-text">Stitch & Style</div>
+        </div>
+        
+        <div class="user-info">
+            <div class="user-avatar">
+                {% if user.customer %}
+                    {{ user.customer.name|first|upper }}
+                {% elif user.tailor %}
+                    {{ user.tailor.name|first|upper }}
+                {% else %}
+                    {{ user.first_name|first|default:user.username|first|upper }}
+                {% endif %}
+            </div>
+            <div class="user-details sidebar-text">
+                <div class="user-name">
+                    {% if user.customer %}
+                        {{ user.customer.name }}
+                    {% elif user.tailor %}
+                        {{ user.tailor.name }}
+                    {% else %}
+                        {{ user.get_full_name|default:user.username }}
+                    {% endif %}
+                </div>
+                <div class="user-role">
+                    {% if user.customer %}
+                        Customer
+                    {% elif user.tailor %}
+                        {{ user.tailor.get_specialization_display }}
+                    {% else %}
+                        Administrator
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-menu">
+            <!-- Customer Navigation -->
+            {% if user.customer %}
+                <div class="nav-section">MAIN MENU</div>
+                <a href="{% url 'customer_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'customer_dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span class="sidebar-text">Dashboard</span>
+                </a>
+                <a href="{% url 'customer_orders' %}" class="nav-link {% if request.resolver_match.url_name == 'customer_orders' %}active{% endif %}">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="sidebar-text">My Orders</span>
+                    {% if pending_orders_count %}
+                        <span class="badge">{{ pending_orders_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'customer_view_measurements' %}" class="nav-link {% if request.resolver_match.url_name == 'customer_view_measurements' %}active{% endif %}">
+                    <i class="fas fa-ruler"></i>
+                    <span class="sidebar-text">My Measurements</span>
+                </a>
+                
+                <div class="nav-section">SUPPORT</div>
+                <a href="#" class="nav-link">
+                    <i class="fas fa-question-circle"></i>
+                    <span class="sidebar-text">Help & Support</span>
+                </a>
+            
+            <!-- Tailor Navigation -->
+            {% elif user.tailor %}
+
+                <div class="nav-section">WORKSPACE</div>
+                <a href="{% url 'tailor_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'tailor_dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span class="sidebar-text">Dashboard</span>
+                </a>
+                <a href="{% url 'tailor_orders' %}" class="nav-link {% if request.resolver_match.url_name == 'tailor_orders' %}active{% endif %}">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span class="sidebar-text">My Orders</span>
+                    {% if pending_orders_count %}
+                        <span class="badge">{{ pending_orders_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'tailor_measurements' %}" class="nav-link {% if request.resolver_match.url_name == 'tailor_measurements' %}active{% endif %}">
+                    <i class="fas fa-ruler"></i>
+                    <span class="sidebar-text">Measurements</span>
+                </a>
+                
+                <div class="nav-section">INVENTORY</div>
+                <a href="{% url 'fabric_list' %}" class="nav-link {% if 'fabric' in request.path %}active{% endif %}">
+                    <i class="fas fa-roll"></i>
+                    <span class="sidebar-text">Fabrics</span>
+                </a>
+              
+                
+                <div class="nav-section">SCHEDULE</div>
+                <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span class="sidebar-text">My Schedule</span>
+                </a>
+    
+<a href="{% url 'tailor_sales_report' %}" class="nav-link">
+    <i class="fas fa-chart-line"></i>
+    <span class="sidebar-text">Sales Report</span>
+</a>
+            
+            <!-- Admin Navigation -->
+            {% else %}
+                <div class="nav-section">MAIN</div>
+                <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span class="sidebar-text">Dashboard</span>
+                </a>
+                
+                <div class="nav-section">MANAGEMENT</div>
+                <a href="{% url 'customer_list' %}" class="nav-link {% if 'customer' in request.path %}active{% endif %}">
+                    <i class="fas fa-users"></i>
+                    <span class="sidebar-text">Customers</span>
+                </a>
+                <a href="{% url 'tailor_list' %}" class="nav-link {% if 'tailor' in request.path %}active{% endif %}">
+                    <i class="fas fa-tshirt"></i>
+                    <span class="sidebar-text">Tailors</span>
+                    {% if pending_tailors_count %}
+                        <span class="badge">{{ pending_tailors_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'order_list' %}" class="nav-link {% if 'order' in request.path %}active{% endif %}">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="sidebar-text">Orders</span>
+                </a>
+                
+                <div class="nav-section">INVENTORY</div>
+                <a href="{% url 'fabric_list' %}" class="nav-link {% if 'fabric' in request.path %}active{% endif %}">
+                    <i class="fas fa-roll"></i>
+                    <span class="sidebar-text">Fabrics</span>
+                </a>
+                <a href="{% url 'fabric_purchase_list' %}" class="nav-link {% if 'purchase' in request.path %}active{% endif %}">
+                    <i class="fas fa-history"></i>
+                    <span class="sidebar-text">Fabric Purchases</span>
+                </a>
+                
+                <div class="nav-section">REPORTS</div>
+                <a href="{% url 'reports' %}" class="nav-link {% if 'reports' in request.path %}active{% endif %}">
+                    <i class="fas fa-chart-bar"></i>
+                    <span class="sidebar-text">Reports</span>
+                </a>
+                
+                <div class="nav-section">APPROVALS</div>
+                <a href="{% url 'pending_tailors' %}" class="nav-link {% if 'pending' in request.path %}active{% endif %}">
+                    <i class="fas fa-user-clock"></i>
+                    <span class="sidebar-text">Tailor Approvals</span>
+                    {% if pending_tailors_count %}
+                        <span class="badge">{{ pending_tailors_count }}</span>
+                    {% endif %}
+                </a>
+            {% endif %}
+            
+            <!-- Common Navigation for All Users -->
+            <div class="nav-section">ACCOUNT</div>
+            <a href="{% url 'logout' %}" class="nav-link">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="sidebar-text">Logout</span>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <div class="main-content {% if not user.is_authenticated %}expanded{% endif %}" id="mainContent">
+        {% if user.is_authenticated %}
+        <!-- Top Navbar -->
+        <div class="top-navbar">
+            <div class="d-flex align-items-center">
+                <button class="toggle-sidebar" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h5 class="page-title">{% block page_title %}Dashboard{% endblock %}</h5>
+            </div>
+            
+            <div class="navbar-right">
+                <!-- Notifications -->
+                <div class="notification-dropdown">
+                    <button class="notification-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-bell"></i>
+                        {% if unread_notifications %}
+                        <span class="notification-badge">{{ unread_notifications }}</span>
+                        {% endif %}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li class="dropdown-header">
+                            <i class="fas fa-bell me-2"></i>Notifications
+                            {% if unread_notifications %}
+                            <span class="badge bg-primary ms-2">{{ unread_notifications }} new</span>
+                            {% endif %}
+                        </li>
+                        {% for notification in recent_notifications %}
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <div class="d-flex">
+                                    <i class="fas fa-{% if notification.notification_type == 'ORDER' %}shopping-cart{% elif notification.notification_type == 'MEASUREMENT' %}ruler{% elif notification.notification_type == 'PAYMENT' %}money-bill{% else %}bell{% endif %} me-2"></i>
+                                    <div>
+                                        <strong>{{ notification.message|truncatechars:30 }}</strong>
+                                        <span class="notification-time">{{ notification.created_at|timesince }} ago</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        {% empty %}
+                        <li><span class="dropdown-item text-muted">No notifications</span></li>
+                        {% endfor %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center" href="#">View All</a></li>
+                    </ul>
+                </div>
+                
+                <!-- User Dropdown -->
+                <div class="dropdown">
+                    <div class="user-dropdown-toggle" data-bs-toggle="dropdown">
+                        <div class="user-dropdown-avatar">
+                            {% if user.customer %}
+                                {{ user.customer.name|first|upper }}
+                            {% elif user.tailor %}
+                                {{ user.tailor.name|first|upper }}
+                            {% else %}
+                                {{ user.first_name|first|default:user.username|first|upper }}
+                            {% endif %}
+                        </div>
+                        <div class="user-dropdown-info">
+                            <div class="user-dropdown-name">
+                                {% if user.customer %}
+                                    {{ user.customer.name }}
+                                {% elif user.tailor %}
+                                    {{ user.tailor.name }}
+                                {% else %}
+                                    {{ user.get_full_name|default:user.username }}
+                                {% endif %}
+                            </div>
+                            <div class="user-dropdown-role">
+                                {% if user.customer %}
+                                    Customer
+                                {% elif user.tailor %}
+                                    {{ user.tailor.get_specialization_display }}
+                                {% else %}
+                                    Administrator
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <span class="dropdown-item-text text-muted">
+                                <small>Signed in as <strong>{{ user.username }}</strong></small>
+                            </span>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        {% if user.customer %}
+                        <li>
+                            <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#profileModal">
+                                <i class="fas fa-user-edit"></i> Edit Profile
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-question-circle"></i> Help
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show animate__animated animate__fadeInDown" role="alert">
+                        <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container-fluid">
+                <p class="mb-0">
+                    &copy; {% now "Y" %} Stitch & Style - Premium Custom Tailoring System. 
+                    All rights reserved. | v1.0.0
+                </p>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Profile Edit Modal (for customers) -->
+    {% if user.customer %}
+    <div class="modal fade" id="profileModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" action="{% url 'customer_profile_update' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="name" class="form-control" value="{{ user.customer.name }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone" class="form-control" value="{{ user.customer.phone }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ user.customer.email|default:'' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea name="address" class="form-control" rows="3" required>{{ user.customer.address }}</textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Schedule Modal (for tailors) -->
+    {% if user.tailor %}
+    <div class="modal fade" id="scheduleModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">My Schedule</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                    <th>Delivery Date</th>
+                                    <th>Days Left</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in user.tailor.orders.all %}
+                                <tr>
+                                    <td>#{{ order.order_number }}</td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ order.status|lower }}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.delivery_date|date:"d M Y" }}</td>
+                                    <td>
+                                        {% with days=order.delivery_date|timeuntil %}
+                                            {{ days }}
+                                        {% endwith %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center">No orders scheduled</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+    
+    {% load static %}
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/datatables-fix.js' %}"></script>
+    
+    <script>
+        // Sidebar Toggle
+        document.getElementById('toggleSidebar')?.addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            
+            // Save state to localStorage
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+        
+        // Restore sidebar state
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                sidebar?.classList.add('collapsed');
+                mainContent?.classList.add('expanded');
+            }
+            
+            // Mobile sidebar handling
+            if (window.innerWidth <= 992) {
+                sidebar?.classList.remove('collapsed');
+                sidebar?.classList.add('mobile-show');
+            }
+            
+            // Add mobile toggle button
+            const toggleBtn = document.querySelector('.toggle-sidebar');
+            if (toggleBtn && window.innerWidth <= 992) {
+                toggleBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('mobile-show');
+                });
+            }
+        });
+        
+        // Loading spinner functions
+        function showLoading() {
+            document.getElementById('loadingSpinner').classList.add('show');
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingSpinner').classList.remove('show');
+        }
+        
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            document.querySelectorAll('.alert').forEach(function(alert) {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.remove();
+                }, 500);
+            });
+        }, 5000);
+        
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Initialize popovers
+        var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+        popoverTriggerList.forEach(function(popoverTriggerEl) {
+            new bootstrap.Popover(popoverTriggerEl);
+        });
+        
+        // Initialize Select2
+        $(document).ready(function() {
+            $('.select2').select2({
+                theme: 'bootstrap-5',
+                width: '100%'
+            });
+        });
+        
+        // Confirm action function
+        window.confirmAction = function(message, url) {
+            if (confirm(message || 'Are you sure you want to do this?')) {
+                window.location.href = url;
+            }
+        };
+        
+        // Format currency
+        window.formatCurrency = function(amount) {
+            return '₹' + parseFloat(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        };
+        
+        // Format date
+        window.formatDate = function(date, format = 'DD MMM YYYY') {
+            return moment(date).format(format);
+        };
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

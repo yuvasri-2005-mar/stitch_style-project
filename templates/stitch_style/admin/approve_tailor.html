@@ -1,0 +1,143 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Approve Tailor{% endblock %}
+
+{% block page_title %}Review Tailor Application{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0 text-white">
+                        <i class="fas fa-user-check me-2"></i>
+                        Review Tailor Application
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Tailor Profile Summary -->
+                    <div class="text-center mb-4">
+                        <div class="avatar-circle mx-auto mb-3">
+                            {{ tailor.name|first|upper }}
+                        </div>
+                        <h3>{{ tailor.name }}</h3>
+                        <span class="badge bg-info">{{ tailor.get_specialization_display }}</span>
+                        <span class="badge bg-warning ms-2">Pending Approval</span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">Account Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th>Username:</th>
+                                            <td>{{ tailor.user.username }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Email:</th>
+                                            <td>{{ tailor.email }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Phone:</th>
+                                            <td>{{ tailor.phone }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Registered:</th>
+                                            <td>{{ tailor.joining_date|date:"d M Y" }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">Professional Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th>Specialization:</th>
+                                            <td>{{ tailor.get_specialization_display }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Salary Expectation:</th>
+                                            <td>₹{{ tailor.salary }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Address:</th>
+                                            <td>{{ tailor.address|linebreaksbr }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <form method="post" action="{% url 'approve_tailor' tailor.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn btn-success w-100 py-3" 
+                                        onclick="return confirm('Approve this tailor? They will be able to login immediately.')">
+                                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                    <br>
+                                    <span>Approve Application</span>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <form method="post" action="{% url 'approve_tailor' tailor.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="reject">
+                                <button type="submit" class="btn btn-danger w-100 py-3" 
+                                        onclick="return confirm('Reject this application? This action cannot be undone.')">
+                                    <i class="fas fa-times-circle fa-2x mb-2"></i>
+                                    <br>
+                                    <span>Reject Application</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{% url 'pending_tailors' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Pending List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #8B4513, #D2691E);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        font-weight: bold;
+        color: white;
+    }
+    
+    .table th {
+        font-weight: 500;
+        color: #666;
+        border-top: none;
+        width: 120px;
+    }
+</style>
+{% endblock %}

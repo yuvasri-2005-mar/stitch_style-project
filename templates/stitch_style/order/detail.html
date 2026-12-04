@@ -1,0 +1,487 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Order #{{ order.order_number }}{% endblock %}
+
+{% block page_title %}Order Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Order Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">
+                                <i class="fas fa-box me-2 text-primary"></i>
+                                Order #{{ order.order_number }}
+                            </h3>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-calendar-alt me-2"></i>
+                                Created on {{ order.created_at|date:"F d, Y" }} at {{ order.created_at|time:"h:i A" }}
+                            </p>
+                        </div>
+                        <div>
+                            <span class="badge bg-{% if order.status == 'PENDING' %}warning{% elif order.status == 'DELIVERED' %}success{% elif order.status == 'CANCELLED' %}danger{% else %}info{% endif %} p-3">
+                                <i class="fas fa-{% if order.status == 'DELIVERED' %}check-circle{% elif order.status == 'PENDING' %}clock{% else %}cog{% endif %} me-2"></i>
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Progress -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Order Progress</h6>
+                </div>
+                <div class="card-body">
+                    <div class="progress-tracker">
+                        <div class="progress-steps">
+                            <div class="step {% if order.status != 'PENDING' %}completed{% endif %}">
+                                <div class="step-icon">1</div>
+                                <div class="step-label">Pending</div>
+                            </div>
+                            <div class="step {% if order.status in 'MEASUREMENT,CUTTING,STITCHING,QUALITY,COMPLETED,DELIVERED' %}completed{% endif %}">
+                                <div class="step-icon">2</div>
+                                <div class="step-label">Processing</div>
+                            </div>
+                            <div class="step {% if order.status in 'COMPLETED,DELIVERED' %}completed{% endif %}">
+                                <div class="step-icon">3</div>
+                                <div class="step-label">Completed</div>
+                            </div>
+                            <div class="step {% if order.status == 'DELIVERED' %}completed{% endif %}">
+                                <div class="step-icon">4</div>
+                                <div class="step-label">Delivered</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: 
+                                {% if order.status == 'PENDING' %}10%
+                                {% elif order.status == 'MEASUREMENT' %}25%
+                                {% elif order.status == 'CUTTING' %}40%
+                                {% elif order.status == 'STITCHING' %}60%
+                                {% elif order.status == 'QUALITY' %}75%
+                                {% elif order.status == 'COMPLETED' %}90%
+                                {% elif order.status == 'DELIVERED' %}100%
+                                {% else %}0%{% endif %};">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column - Order Details -->
+        <div class="col-lg-8">
+            <!-- Customer & Order Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Order Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2">Customer Details</h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="100">Name:</th>
+                                    <td>
+                                        <a href="{% url 'customer_detail' order.customer.pk %}" class="text-decoration-none">
+                                            {{ order.customer.name }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Phone:</th>
+                                    <td><a href="tel:{{ order.customer.phone }}">{{ order.customer.phone }}</a></td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>{{ order.customer.email|default:"-" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Address:</th>
+                                    <td>{{ order.customer.address|linebreaksbr }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2">Order Details</h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="100">Tailor:</th>
+                                    <td>
+                                        {% if order.tailor %}
+                                            <span class="badge bg-info">{{ order.tailor.name }}</span>
+                                            <br>
+                                            <small>{{ order.tailor.get_specialization_display }}</small>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Assigned</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Order Date:</th>
+                                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Delivery Date:</th>
+                                    <td>
+                                        <strong>{{ order.delivery_date|date:"d M Y" }}</strong>
+                                        {% if order.is_overdue %}
+                                            <span class="badge bg-danger ms-2">Overdue</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Fabric:</th>
+                                    <td>
+                                        {% if order.fabric %}
+                                            {{ order.fabric.name }} ({{ order.fabric.color }})
+                                        {% else %}
+                                            Not specified
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    {% if order.notes %}
+                    <hr>
+                    <div class="mt-3">
+                        <h6>Notes:</h6>
+                        <p class="text-muted">{{ order.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Measurement Details -->
+            {% if order.measurement %}
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-ruler me-2"></i>Measurement Details</h6>
+                    <a href="{% url 'measurement_detail' order.measurement.pk %}" class="btn btn-sm btn-primary">
+                        View Full Measurements
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 col-6">
+                            <small class="text-muted d-block">Chest</small>
+                            <strong>{{ order.measurement.chest }}"</strong>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <small class="text-muted d-block">Waist</small>
+                            <strong>{{ order.measurement.waist }}"</strong>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <small class="text-muted d-block">Hips</small>
+                            <strong>{{ order.measurement.hips }}"</strong>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <small class="text-muted d-block">Shoulder</small>
+                            <strong>{{ order.measurement.shoulder }}"</strong>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Fabric Type</small>
+                            <strong>{{ order.measurement.fabric_type|default:"Not Specified" }}</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Fabric Quantity</small>
+                            <strong>{{ order.measurement.fabric_quantity|default:"0" }} meters</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Thread Color</small>
+                            <strong>{{ order.measurement.thread_color|default:"Not Specified" }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column - Payment & Timeline -->
+        <div class="col-lg-4">
+            <!-- Payment Summary -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-credit-card me-2"></i>Payment Summary</h6>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th>Total Amount:</th>
+                            <td class="text-end">₹{{ order.total_amount }}</td>
+                        </tr>
+                        <tr>
+                            <th>Advance Paid:</th>
+                            <td class="text-end text-success">₹{{ order.advance_payment }}</td>
+                        </tr>
+                        <tr>
+                            <th>Discount:</th>
+                            <td class="text-end text-warning">₹{{ order.discount }}</td>
+                        </tr>
+                        <tr>
+                            <th>Tax:</th>
+                            <td class="text-end text-info">₹{{ order.tax }}</td>
+                        </tr>
+                        <tr class="border-top">
+                            <th>Balance Due:</th>
+                            <td class="text-end fw-bold text-danger">₹{{ order.balance_amount }}</td>
+                        </tr>
+                    </table>
+                    
+                    <div class="progress mb-3">
+                        {% with paid_percent=order.advance_payment|floatformat:0 %}
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {% widthratio order.advance_payment order.total_amount 100 %}%">
+                            {% widthratio order.advance_payment order.total_amount 100 %}% Paid
+                        </div>
+                        {% endwith %}
+                    </div>
+                    
+                    <a href="{% url 'add_payment' order.pk %}" class="btn btn-success w-100">
+                        <i class="fas fa-plus me-2"></i>Add Payment
+                    </a>
+                </div>
+            </div>
+
+            <!-- Payment History -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-history me-2"></i>Payment History</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for payment in payments %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted d-block">{{ payment.payment_date|date:"d M Y" }}</small>
+                                    <strong>₹{{ payment.amount }}</strong>
+                                    <span class="badge bg-light text-dark ms-2">{{ payment.get_payment_method_display }}</span>
+                                </div>
+                                <a href="{% url 'payment_receipt' payment.pk %}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="fas fa-receipt"></i>
+                                </a>
+                            </div>
+                            {% if payment.transaction_id %}
+                            <small class="text-muted d-block mt-1">Ref: {{ payment.transaction_id }}</small>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <div class="list-group-item text-center py-4">
+                            <i class="fas fa-credit-card fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">No payments recorded</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Timeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-clock me-2"></i>Order Timeline</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-0">Order Created</h6>
+                                <small class="text-muted">{{ order.created_at|date:"d M Y h:i A" }}</small>
+                                <p class="mb-0 small">by {{ order.created_by.get_full_name|default:order.created_by.username }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if order.measurement %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-0">Measurements Taken</h6>
+                                <small class="text-muted">{{ order.measurement.date_taken|date:"d M Y" }}</small>
+                                <p class="mb-0 small">by {{ order.measurement.tailor.name|default:"System" }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% for payment in payments %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-warning"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-0">Payment Received</h6>
+                                <small class="text-muted">{{ payment.payment_date|date:"d M Y h:i A" }}</small>
+                                <p class="mb-0 small">₹{{ payment.amount }} via {{ payment.get_payment_method_display }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if order.status == 'DELIVERED' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-0">Order Delivered</h6>
+                                <small class="text-muted">{{ order.updated_at|date:"d M Y h:i A" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <a href="{% url 'order_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Orders
+                            </a>
+                        </div>
+                        <div>
+                            <a href="{% url 'order_edit' order.pk %}" class="btn btn-warning me-2">
+                                <i class="fas fa-edit me-2"></i>Edit Order
+                            </a>
+                            <button class="btn btn-info" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>Print Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .progress-tracker {
+        margin-top: 20px;
+    }
+    
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+    
+    .step {
+        text-align: center;
+        position: relative;
+        flex: 1;
+    }
+    
+    .step:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        top: 15px;
+        right: -50%;
+        width: 100%;
+        height: 2px;
+        background: #e1e1e1;
+        z-index: 1;
+    }
+    
+    .step.completed:not(:last-child)::after {
+        background: #28a745;
+    }
+    
+    .step-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #e1e1e1;
+        color: #666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 5px;
+        position: relative;
+        z-index: 2;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    
+    .step.completed .step-icon {
+        background: #28a745;
+        color: white;
+    }
+    
+    .step-label {
+        font-size: 10px;
+        color: #666;
+    }
+    
+    .progress-bar-container {
+        height: 6px;
+        background: #e1e1e1;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 5px;
+    }
+    
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #28a745, #20c997);
+        border-radius: 3px;
+        transition: width 0.3s;
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 25px;
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -25px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        top: 5px;
+    }
+    
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: -20px;
+        top: 17px;
+        bottom: -10px;
+        width: 2px;
+        background: #e1e1e1;
+    }
+    
+    @media print {
+        .btn, .card-header, footer, .sidebar {
+            display: none !important;
+        }
+        
+        .main-content {
+            margin-left: 0 !important;
+        }
+    }
+</style>
+{% endblock %}

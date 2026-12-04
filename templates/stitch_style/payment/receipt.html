@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Receipt - Stitch & Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+        
+        .receipt-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .receipt {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .receipt-header {
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .receipt-header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .receipt-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .receipt-body {
+            padding: 30px;
+        }
+        
+        .receipt-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .receipt-title h2 {
+            color: #333;
+            border-bottom: 2px solid #8B4513;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        
+        .info-table td {
+            padding: 10px;
+            border-bottom: 1px dashed #e1e1e1;
+        }
+        
+        .info-table td:first-child {
+            font-weight: 600;
+            color: #666;
+            width: 150px;
+        }
+        
+        .info-table td:last-child {
+            font-weight: 500;
+        }
+        
+        .amount-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .amount-box .label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .amount-box .value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #28a745;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .footer p {
+            margin: 5px 0;
+        }
+        
+        .print-button {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .print-button button {
+            background: #8B4513;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .print-button button:hover {
+            background: #D2691E;
+            transform: translateY(-2px);
+        }
+        
+        @media print {
+            .print-button {
+                display: none;
+            }
+            
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .receipt {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt-container">
+        <div class="receipt">
+            <div class="receipt-header">
+                <h1>Stitch & Style</h1>
+                <p>Premium Custom Tailoring System</p>
+            </div>
+            
+            <div class="receipt-body">
+                <div class="receipt-title">
+                    <h2>Payment Receipt</h2>
+                </div>
+                
+                <table class="info-table">
+                    <tr>
+                        <td>Receipt No:</td>
+                        <td><strong>RCT-{{ payment.id|stringformat:"04d" }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Date:</td>
+                        <td>{{ payment.payment_date|date:"d M Y, h:i A" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Order Number:</td>
+                        <td><strong>#{{ payment.order.order_number }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Customer Name:</td>
+                        <td>{{ payment.order.customer.name }}</td>
+                    </tr>
+                    <tr>
+                        <td>Customer Phone:</td>
+                        <td>{{ payment.order.customer.phone }}</td>
+                    </tr>
+                    <tr>
+                        <td>Payment Method:</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                    </tr>
+                    {% if payment.transaction_id %}
+                    <tr>
+                        <td>Transaction ID:</td>
+                        <td>{{ payment.transaction_id }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td>Received By:</td>
+                        <td>{{ payment.received_by.get_full_name|default:payment.received_by.username }}</td>
+                    </tr>
+                </table>
+                
+                <div class="amount-box">
+                    <div class="label">Amount Paid</div>
+                    <div class="value">₹{{ payment.amount }}</div>
+                </div>
+                
+                {% if payment.notes %}
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                    <strong>Notes:</strong>
+                    <p class="mt-2">{{ payment.notes }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="footer">
+                    <p>This is a computer generated receipt. No signature required.</p>
+                    <p>Thank you for your business!</p>
+                    <p>&copy; {% now "Y" %} Stitch & Style. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="print-button">
+            <button onclick="window.print()">
+                <i class="fas fa-print"></i> Print Receipt
+            </button>
+        </div>
+    </div>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</body>
+</html>

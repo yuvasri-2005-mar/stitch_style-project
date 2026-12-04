@@ -1,0 +1,199 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Tailor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Banner -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-2">
+                                <i class="fas fa-cut me-2"></i>
+                                Welcome back, {{ tailor.name }}! 👋
+                            </h3>
+                            <p class="mb-0">{{ tailor.get_specialization_display }} | Here's your work summary.</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <span class="badge bg-light text-dark p-3">
+                                <i class="fas fa-calendar me-2"></i>{{ tailor.joining_date|date:"l, d M Y" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tailor Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Assigned Orders</h6>
+                    <h2>{{ total_orders }}</h2>
+                    <small>Total orders to work on</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">In Progress</h6>
+                    <h2>{{ in_progress }}</h2>
+                    <small>Currently working</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Completed</h6>
+                    <h2>{{ completed_count }}</h2>
+                    <small>Orders finished</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Measurements</h6>
+                    <h2>{{ measurements.count }}</h2>
+                    <small>Records taken</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assigned Orders -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-clipboard-list me-2"></i>My Assigned Orders</h5>
+                    <a href="{% url 'tailor_orders' %}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_orders %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Order Date</th>
+                                    <th>Delivery</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td><strong>#{{ order.order_number }}</strong></td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                                    <td>
+                                        {{ order.delivery_date|date:"d M Y" }}
+                                        {% if order.is_urgent %}
+                                            <span class="badge bg-danger">Urgent</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ order.status_color }}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if order.priority == 'HIGH' %}
+                                            <span class="badge bg-danger">High</span>
+                                        {% elif order.priority == 'MEDIUM' %}
+                                            <span class="badge bg-warning">Medium</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Normal</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">No orders assigned yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Measurements Taken -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-ruler me-2"></i>Recent Measurements Taken</h5>
+                    <a href="{% url 'tailor_measurements' %}" class="btn btn-sm btn-success">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_measurements %}
+                    <div class="row">
+                        {% for measurement in recent_measurements %}
+                        <div class="col-md-3 mb-3">
+                            <div class="card measurement-card">
+                                <div class="card-body">
+                                    <h6>{{ measurement.customer.name }}</h6>
+                                    <small class="text-muted">{{ measurement.date_taken|date:"d M Y" }}</small>
+                                    <hr>
+                                    <div class="d-flex justify-content-between">
+                                        <span>C: {{ measurement.chest }}"</span>
+                                        <span>W: {{ measurement.waist }}"</span>
+                                        <span>H: {{ measurement.hips }}"</span>
+                                    </div>
+                                    <a href="{% url 'measurement_detail' measurement.pk %}" class="btn btn-sm btn-outline-primary w-100 mt-2">
+                                        View
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">No measurements taken yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: transform 0.3s;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .measurement-card {
+        border: 1px solid #e1e1e1;
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}

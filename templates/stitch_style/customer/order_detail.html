@@ -1,0 +1,369 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Order #{{ order.order_number }}{% endblock %}
+
+{% block page_title %}Order Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Order Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">
+                                <i class="fas fa-box me-2 text-primary"></i>
+                                Order #{{ order.order_number }}
+                            </h4>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-calendar-alt me-2"></i>
+                                Placed on {{ order.created_at|date:"F d, Y" }}
+                            </p>
+                        </div>
+                        <div>
+                            <span class="badge bg-{{ order.status_color }} p-3">
+                                <i class="fas fa-{% if order.status == 'DELIVERED' %}check-circle{% elif order.status == 'PENDING' %}clock{% else %}cog{% endif %} me-2"></i>
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Progress -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Order Progress</h6>
+                </div>
+                <div class="card-body">
+                    <div class="progress-tracker">
+                        <div class="progress-steps">
+                            <div class="step {% if order.status != 'PENDING' %}completed{% endif %}">
+                                <div class="step-icon">1</div>
+                                <div class="step-label">Pending</div>
+                            </div>
+                            <div class="step {% if order.status in 'MEASUREMENT,CUTTING,STITCHING,QUALITY,COMPLETED,DELIVERED' %}completed{% endif %}">
+                                <div class="step-icon">2</div>
+                                <div class="step-label">Processing</div>
+                            </div>
+                            <div class="step {% if order.status in 'COMPLETED,DELIVERED' %}completed{% endif %}">
+                                <div class="step-icon">3</div>
+                                <div class="step-label">Completed</div>
+                            </div>
+                            <div class="step {% if order.status == 'DELIVERED' %}completed{% endif %}">
+                                <div class="step-icon">4</div>
+                                <div class="step-label">Delivered</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: 
+                                {% if order.status == 'PENDING' %}10%
+                                {% elif order.status == 'MEASUREMENT' %}25%
+                                {% elif order.status == 'CUTTING' %}40%
+                                {% elif order.status == 'STITCHING' %}60%
+                                {% elif order.status == 'QUALITY' %}75%
+                                {% elif order.status == 'COMPLETED' %}90%
+                                {% elif order.status == 'DELIVERED' %}100%
+                                {% else %}0%{% endif %};">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Order Details -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Order Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="120">Customer:</th>
+                                    <td>{{ order.customer.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Tailor:</th>
+                                    <td>
+                                        {% if order.tailor %}
+                                            <span class="badge bg-info">{{ order.tailor.name }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Assigned</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Order Date:</th>
+                                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>Delivery Date:</th>
+                                    <td>
+                                        <strong>{{ order.delivery_date|date:"d M Y" }}</strong>
+                                        {% if order.is_overdue %}
+                                            <span class="badge bg-danger ms-2">Overdue</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Total Amount:</th>
+                                    <td><strong>₹{{ order.total_amount }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Status:</th>
+                                    <td>
+                                        <span class="badge bg-{% if order.payment_status == 'COMPLETED' %}success{% elif order.payment_status == 'PARTIAL' %}warning{% else %}danger{% endif %}">
+                                            {{ order.get_payment_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    {% if order.notes %}
+                    <hr>
+                    <div class="mt-3">
+                        <h6>Notes:</h6>
+                        <p class="text-muted">{{ order.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Measurement Details -->
+            {% if order.measurement %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-ruler me-2"></i>Measurement Details</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 col-6 mb-3">
+                            <small class="text-muted d-block">Chest</small>
+                            <strong>{{ order.measurement.chest }}"</strong>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <small class="text-muted d-block">Waist</small>
+                            <strong>{{ order.measurement.waist }}"</strong>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <small class="text-muted d-block">Hips</small>
+                            <strong>{{ order.measurement.hips }}"</strong>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <small class="text-muted d-block">Shoulder</small>
+                            <strong>{{ order.measurement.shoulder }}"</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Payment History -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-credit-card me-2"></i>Payment History</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for payment in payments %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted d-block">{{ payment.payment_date|date:"d M Y" }}</small>
+                                    <strong>₹{{ payment.amount }}</strong>
+                                    <span class="badge bg-light text-dark ms-2">{{ payment.get_payment_method_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="list-group-item text-center py-4">
+                            <i class="fas fa-credit-card fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">No payments recorded</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Timeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-history me-2"></i>Order Timeline</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-0">Order Created</h6>
+                                <small class="text-muted">{{ order.created_at|date:"d M Y h:i A" }}</small>
+                            </div>
+                        </div>
+                        
+                        {% if order.measurement %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-0">Measurements Taken</h6>
+                                <small class="text-muted">{{ order.measurement.date_taken|date:"d M Y" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if order.status == 'DELIVERED' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-0">Order Delivered</h6>
+                                <small class="text-muted">{{ order.updated_at|date:"d M Y h:i A" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'customer_orders' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Orders
+                        </a>
+                        <button class="btn btn-info" onclick="window.print()">
+                            <i class="fas fa-print me-2"></i>Print Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .progress-tracker {
+        margin-top: 20px;
+    }
+    
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+    
+    .step {
+        text-align: center;
+        position: relative;
+        flex: 1;
+    }
+    
+    .step:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        top: 15px;
+        right: -50%;
+        width: 100%;
+        height: 2px;
+        background: #e1e1e1;
+        z-index: 1;
+    }
+    
+    .step.completed:not(:last-child)::after {
+        background: #28a745;
+    }
+    
+    .step-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #e1e1e1;
+        color: #666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 5px;
+        position: relative;
+        z-index: 2;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    
+    .step.completed .step-icon {
+        background: #28a745;
+        color: white;
+    }
+    
+    .step-label {
+        font-size: 10px;
+        color: #666;
+    }
+    
+    .progress-bar-container {
+        height: 6px;
+        background: #e1e1e1;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 5px;
+    }
+    
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #28a745, #20c997);
+        border-radius: 3px;
+        transition: width 0.3s;
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 25px;
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -25px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        top: 5px;
+    }
+    
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: -20px;
+        top: 17px;
+        bottom: -10px;
+        width: 2px;
+        background: #e1e1e1;
+    }
+</style>
+{% endblock %}

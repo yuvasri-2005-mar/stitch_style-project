@@ -1,0 +1,144 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Tailor Details - {{ tailor.name }}{% endblock %}
+
+{% block page_title %}Tailor Information{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Tailor Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="tailor-avatar-large mx-auto mb-3">
+                            {{ tailor.name|first|upper }}
+                        </div>
+                        <h3>{{ tailor.name }}</h3>
+                        <span class="badge bg-info">{{ tailor.get_specialization_display }}</span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>Experience:</th>
+                                    <td>
+                                        {% with years=tailor.joining_date|timesince %}
+                                            {{ years }} experience
+                                        {% endwith %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Specialization:</th>
+                                    <td>{{ tailor.get_specialization_display }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Phone:</th>
+                                    <td><a href="tel:{{ tailor.phone }}">{{ tailor.phone }}</a></td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>{{ tailor.email }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>Address:</th>
+                                    <td>{{ tailor.address|linebreaksbr }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Joined:</th>
+                                    <td>{{ tailor.joining_date|date:"F Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Status:</th>
+                                    <td>
+                                        {% if tailor.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="text-center">
+                        <a href="javascript:history.back()" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Go Back
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Work by This Tailor -->
+            {% if recent_orders %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Orders by {{ tailor.name }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td>#{{ order.order_number }}</td>
+                                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ order.status_color }}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .tailor-avatar-large {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #8B4513, #D2691E);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        font-weight: bold;
+        color: white;
+    }
+    
+    .table th {
+        font-weight: 500;
+        color: #666;
+        border-top: none;
+        width: 120px;
+    }
+</style>
+{% endblock %}

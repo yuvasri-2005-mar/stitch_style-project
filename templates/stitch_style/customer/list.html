@@ -1,0 +1,201 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}Customers{% endblock %}
+
+{% block page_title %}Customer Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-0">All Customers</h4>
+            <p class="text-muted">Manage your customer database</p>
+        </div>
+        <a href="{% url 'customer_add' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Customer
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="fas fa-users"></i> Customers List
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-light" onclick="exportTableToExcel()">
+                        <i class="fas fa-file-excel"></i> Export
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="customersTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th>Gender</th>
+                            <th>Total Orders</th>
+                            <th>Last Order</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in customers %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar me-2" style="width: 35px; height: 35px; font-size: 0.9rem;">
+                                        {{ customer.name|first|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ customer.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">ID: CUST{{ customer.id|stringformat:"04d" }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <i class="fas fa-phone me-1 text-muted"></i> {{ customer.phone }}<br>
+                                <i class="fas fa-envelope me-1 text-muted"></i> {{ customer.email|default:"-" }}
+                            </td>
+                            <td>
+                                <span class="badge {% if customer.gender == 'M' %}bg-primary{% elif customer.gender == 'F' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                    {{ customer.get_gender_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ customer.orders.count }}</span>
+                            </td>
+                            <td>
+                                {% with last_order=customer.orders.last %}
+                                    {% if last_order %}
+                                        {{ last_order.created_at|date:"d M Y" }}
+                                    {% else %}
+                                        <span class="text-muted">No orders</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td>
+                                {% if customer.orders.exists %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-sm btn-info" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'customer_edit' customer.pk %}" class="btn btn-sm btn-warning" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-danger" 
+                                            onclick="confirmDelete('{{ customer.name|escapejs }}', '{{ customer.pk }}')"
+                                            title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No customers found. Click "Add New Customer" to create one.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <span id="customerName"></span>?</p>
+                <p class="text-danger"><small>This action cannot be undone.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a href="#" id="confirmDeleteBtn" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Initialize DataTable
+    if ($.fn.DataTable) {
+        $('#customersTable').DataTable({
+            pageLength: 25,
+            ordering: true,
+            responsive: true,
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search customers..."
+            }
+        });
+    }
+});
+
+// Export function
+function exportTableToExcel() {
+    let table = document.getElementById('customersTable');
+    let html = table.outerHTML;
+    let url = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
+    let link = document.createElement('a');
+    link.download = 'customers_export.xls';
+    link.href = url;
+    link.click();
+}
+
+// Delete confirmation
+function confirmDelete(customerName, customerId) {
+    document.getElementById('customerName').textContent = customerName;
+    document.getElementById('confirmDeleteBtn').href = '/customers/' + customerId + '/delete/';
+    
+    var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    deleteModal.show();
+}
+</script>
+<script>
+    $(document).ready(function() {
+    if ($.fn.DataTable.isDataTable('#customersTable')) {
+        $('#customersTable').DataTable().destroy();
+    }
+    
+    $('#customersTable').DataTable({
+        pageLength: 25,
+        ordering: true,
+        responsive: true,
+        language: {
+            search: "_INPUT_",
+            searchPlaceholder: "Search customers..."
+        }
+    });
+});
+</script>
+
+{% endblock %}
+{% endblock %}

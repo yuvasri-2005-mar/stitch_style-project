@@ -1,0 +1,334 @@
+{% extends 'stitch_style/base.html' %}
+{% load static %}
+
+{% block title %}Edit Order #{{ order.order_number }}{% endblock %}
+
+{% block page_title %}Edit Order #{{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Edit Order #{{ order.order_number }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Order Summary Card -->
+                    <div class="alert alert-info mb-4">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <small class="text-muted d-block">Order Number</small>
+                                <strong>{{ order.order_number }}</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted d-block">Order Date</small>
+                                <strong>{{ order.created_at|date:"d M Y" }}</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted d-block">Current Status</small>
+                                <span class="badge bg-{{ order.status_color }}">{{ order.get_status_display }}</span>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted d-block">Payment Status</small>
+                                <span class="badge bg-{{ order.payment_status_color }}">{{ order.get_payment_status_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" id="orderForm">
+                        {% csrf_token %}
+                        
+                        <!-- Customer Information Card -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-user me-2"></i>Customer Information</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Customer Name</label>
+                                            <input type="text" class="form-control" value="{{ customer.name }}" readonly disabled>
+                                            <input type="hidden" name="customer" value="{{ customer.id }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Phone Number</label>
+                                            <input type="text" class="form-control" value="{{ customer.phone }}" readonly disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Email</label>
+                                            <input type="email" class="form-control" value="{{ customer.email|default:'-' }}" readonly disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Address</label>
+                                            <textarea class="form-control" rows="2" readonly disabled>{{ customer.address }}</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <a href="{% url 'customer_detail' customer.id %}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="fas fa-external-link-alt me-1"></i>View Full Customer Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tailor Selection -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Tailor *</label>
+                                <select name="tailor" class="form-select select2" required>
+                                    <option value="">Select Tailor</option>
+                                    {% for tailor in tailors %}
+                                    <option value="{{ tailor.id }}" {% if order.tailor_id == tailor.id %}selected{% endif %}>
+                                        {{ tailor.name }} - {{ tailor.get_specialization_display }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Fabric</label>
+                                <select name="fabric" class="form-select select2">
+                                    <option value="">Select Fabric (optional)</option>
+                                    {% for fabric in fabrics %}
+                                    <option value="{{ fabric.id }}" {% if order.fabric_id == fabric.id %}selected{% endif %}>
+                                        {{ fabric.name }} - {{ fabric.color }} ({{ fabric.stock_meters }}m available)
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Dress & Fabric Details -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-tshirt me-2"></i>Dress & Fabric Details</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Dress Category</label>
+                                        <select name="dress_category" class="form-select">
+                                            <option value="">-- Select Dress Type --</option>
+                                            {% for category in dress_categories %}
+                                            <option value="{{ category.id }}" 
+                                                {% if order.dress_category_id == category.id %}selected{% endif %}>
+                                                {{ category.get_name_display }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Fabric Type</label>
+                                        <select name="fabric_type" class="form-select">
+                                            <option value="">-- Select Fabric Type --</option>
+                                            {% for fabric_type in fabric_types %}
+                                            <option value="{{ fabric_type.id }}" 
+                                                {% if order.fabric_type_id == fabric_type.id %}selected{% endif %}>
+                                                {{ fabric_type.get_name_display }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Fabric Quantity (meters)</label>
+                                        <input type="number" name="fabric_quantity" class="form-control" step="0.1" 
+                                               value="{{ order.fabric_quantity|default:'' }}" id="fabricQuantity">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order Details -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Delivery Date *</label>
+                                <input type="date" name="delivery_date" class="form-control" 
+                                       value="{{ order.delivery_date|date:'Y-m-d' }}" required id="deliveryDate">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="PENDING" {% if order.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                                    <option value="MEASUREMENT" {% if order.status == 'MEASUREMENT' %}selected{% endif %}>Measurement</option>
+                                    <option value="CUTTING" {% if order.status == 'CUTTING' %}selected{% endif %}>Cutting</option>
+                                    <option value="STITCHING" {% if order.status == 'STITCHING' %}selected{% endif %}>Stitching</option>
+                                    <option value="QUALITY" {% if order.status == 'QUALITY' %}selected{% endif %}>Quality Check</option>
+                                    <option value="COMPLETED" {% if order.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                                    <option value="DELIVERED" {% if order.status == 'DELIVERED' %}selected{% endif %}>Delivered</option>
+                                    <option value="CANCELLED" {% if order.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Payment Status</label>
+                                <select name="payment_status" class="form-select">
+                                    <option value="PENDING" {% if order.payment_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                                    <option value="PARTIAL" {% if order.payment_status == 'PARTIAL' %}selected{% endif %}>Partial</option>
+                                    <option value="COMPLETED" {% if order.payment_status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Payment Section -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-money-bill me-2"></i>Payment Details</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-bold">Total Amount *</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₹</span>
+                                            <input type="number" name="total_amount" class="form-control" 
+                                                   value="{{ order.total_amount }}" step="0.01" required id="totalAmount">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-bold">Advance Payment</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₹</span>
+                                            <input type="number" name="advance_payment" class="form-control" 
+                                                   value="{{ order.advance_payment }}" step="0.01" id="advancePayment">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-bold">Discount</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₹</span>
+                                            <input type="number" name="discount" class="form-control" 
+                                                   value="{{ order.discount }}" step="0.01" id="discount">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-bold">Tax</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₹</span>
+                                            <input type="number" name="tax" class="form-control" 
+                                                   value="{{ order.tax }}" step="0.01" id="tax">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Balance Summary -->
+                                <div class="row mt-3">
+                                    <div class="col-md-6 offset-md-6">
+                                        <table class="table table-sm table-borderless">
+                                            <tr>
+                                                <th>Total:</th>
+                                                <td class="text-end" id="displayTotal">₹{{ order.total_amount|floatformat:2 }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Advance:</th>
+                                                <td class="text-end text-success" id="displayAdvance">₹{{ order.advance_payment|floatformat:2 }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Discount:</th>
+                                                <td class="text-end text-warning" id="displayDiscount">₹{{ order.discount|floatformat:2 }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Tax:</th>
+                                                <td class="text-end text-info" id="displayTax">₹{{ order.tax|floatformat:2 }}</td>
+                                            </tr>
+                                            <tr class="border-top">
+                                                <th>Balance Due:</th>
+                                                <td class="text-end fw-bold text-danger" id="displayBalance">₹{{ order.balance_amount|floatformat:2 }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Notes</label>
+                            <textarea name="notes" class="form-control" rows="3" placeholder="Additional notes about the order...">{{ order.notes|default:'' }}</textarea>
+                        </div>
+
+                        <!-- Measurement Link (if exists) -->
+                        {% if order.measurement %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-ruler me-2"></i>
+                            <strong>Measurement Record:</strong> #{{ order.measurement.id }}
+                            <a href="{% url 'measurement_detail' order.measurement.id %}" class="btn btn-sm btn-outline-success ms-3">
+                                <i class="fas fa-eye me-1"></i>View Measurements
+                            </a>
+                        </div>
+                        {% endif %}
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'order_detail' order.id %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-save me-2"></i>Update Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Calculate balance on input change
+    function calculateBalance() {
+        const total = parseFloat(document.getElementById('totalAmount').value) || 0;
+        const advance = parseFloat(document.getElementById('advancePayment').value) || 0;
+        const discount = parseFloat(document.getElementById('discount').value) || 0;
+        const tax = parseFloat(document.getElementById('tax').value) || 0;
+        
+        const netTotal = total + tax;
+        const balance = netTotal - advance - discount;
+        
+        document.getElementById('displayTotal').textContent = '₹' + netTotal.toFixed(2);
+        document.getElementById('displayAdvance').textContent = '₹' + advance.toFixed(2);
+        document.getElementById('displayDiscount').textContent = '₹' + discount.toFixed(2);
+        document.getElementById('displayTax').textContent = '₹' + tax.toFixed(2);
+        document.getElementById('displayBalance').textContent = '₹' + Math.max(0, balance).toFixed(2);
+    }
+
+    document.getElementById('totalAmount').addEventListener('input', calculateBalance);
+    document.getElementById('advancePayment').addEventListener('input', calculateBalance);
+    document.getElementById('discount').addEventListener('input', calculateBalance);
+    document.getElementById('tax').addEventListener('input', calculateBalance);
+
+    // Set minimum delivery date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('deliveryDate').min = today;
+
+    // Form submission
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+    });
+</script>
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('.select2').select2({
+            theme: 'bootstrap-5',
+            width: '100%'
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

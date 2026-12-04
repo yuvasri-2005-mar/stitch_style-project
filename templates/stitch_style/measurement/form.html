@@ -1,0 +1,266 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ruler me-2"></i>
+                        {{ title }} for {{ customer.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Debug Info - Remove after testing -->
+                    <div class="alert alert-info">
+                        <strong>Session Info:</strong>
+                        <ul>
+                            <li>Tailor: {{ request.user.tailor.name }}</li>
+                            <li>Customer: {{ customer.name }}</li>
+                            <li>Dress Categories Available: {{ dress_categories|length }}</li>
+                            <li>Fabric Types Available: {{ fabric_types|length }}</li>
+                        </ul>
+                    </div>
+
+                    <form method="post" action="{% url 'measurement_add' customer.id %}" id="measurementForm">
+                        {% csrf_token %}
+                        
+                        <!-- Dress Category and Fabric Selection -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-tshirt me-2"></i>Dress & Fabric Selection</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Dress Category *</label>
+                                        <select name="dress_category" class="form-control" required id="dressCategory">
+                                            <option value="">-- Select Dress Type --</option>
+                                            {% for category in dress_categories %}
+                                            <option value="{{ category.id }}" data-price="{{ category.base_price }}">
+                                                {{ category.get_name_display }} - ₹{{ category.base_price }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Fabric Type *</label>
+                                        <select name="fabric_type" class="form-control" required id="fabricType">
+                                            <option value="">-- Select Fabric --</option>
+                                            {% for fabric in fabric_types %}
+                                            <option value="{{ fabric.id }}" data-multiplier="{{ fabric.price_multiplier }}">
+                                                {{ fabric.get_name_display }} ({{ fabric.price_multiplier }}x)
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Fabric Quantity (meters)</label>
+                                        <input type="number" name="fabric_quantity" class="form-control" step="0.1" value="0" id="fabricQuantity">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dress Making Process -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-tasks me-2"></i>Dress Making Process</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Estimated Completion Time (days)</label>
+                                        <input type="number" name="estimated_days" class="form-control" value="7" min="1" max="60">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Difficulty Level</label>
+                                        <select name="difficulty" class="form-control">
+                                            <option value="SIMPLE">Simple</option>
+                                            <option value="MEDIUM" selected>Medium</option>
+                                            <option value="COMPLEX">Complex</option>
+                                            <option value="VERY_COMPLEX">Very Complex</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Upper Body Measurements -->
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-user me-2 text-primary"></i>Upper Body (inches)
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Chest *</label>
+                                        <input type="number" name="chest" class="form-control" step="0.1" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Shoulder *</label>
+                                        <input type="number" name="shoulder" class="form-control" step="0.1" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Neck</label>
+                                        <input type="number" name="neck" class="form-control" step="0.1">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Sleeve Length *</label>
+                                        <input type="number" name="sleeve_length" class="form-control" step="0.1" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Sleeve Width</label>
+                                        <input type="number" name="sleeve_width" class="form-control" step="0.1">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Shirt Length</label>
+                                        <input type="number" name="shirt_length" class="form-control" step="0.1">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Lower Body Measurements -->
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-user me-2 text-success"></i>Lower Body (inches)
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Waist *</label>
+                                        <input type="number" name="waist" class="form-control" step="0.1" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Hips *</label>
+                                        <input type="number" name="hips" class="form-control" step="0.1" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Thigh</label>
+                                        <input type="number" name="thigh" class="form-control" step="0.1">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Knee</label>
+                                        <input type="number" name="knee" class="form-control" step="0.1">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Bottom</label>
+                                        <input type="number" name="bottom" class="form-control" step="0.1">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Pant Length *</label>
+                                        <input type="number" name="pant_length" class="form-control" step="0.1" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Details -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">
+                            <i class="fas fa-tshirt me-2 text-warning"></i>Additional Details
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Lining Fabric</label>
+                                <input type="text" name="lining_fabric" class="form-control" placeholder="e.g., Polyester, Cotton">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Thread Color</label>
+                                <input type="text" name="thread_color" class="form-control" placeholder="e.g., Black, White">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Buttons</label>
+                                <input type="text" name="buttons" class="form-control" placeholder="e.g., 4 brown buttons">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Price (₹)</label>
+                                <input type="number" name="price" class="form-control" step="0.01" id="price">
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Additional Notes</label>
+                            <textarea name="notes" class="form-control" rows="3" placeholder="Any special instructions..."></textarea>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'customer_detail' customer.id %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-save me-2"></i>Save Measurements
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-calculate price estimate
+    document.getElementById('dressCategory').addEventListener('change', calculatePrice);
+    document.getElementById('fabricType').addEventListener('change', calculatePrice);
+    document.getElementById('fabricQuantity').addEventListener('input', calculatePrice);
+    
+    function calculatePrice() {
+        const categorySelect = document.getElementById('dressCategory');
+        const fabricSelect = document.getElementById('fabricType');
+        const quantity = parseFloat(document.getElementById('fabricQuantity').value) || 0;
+        const priceField = document.getElementById('price');
+        
+        if (categorySelect.value && fabricSelect.value) {
+            const basePrice = parseFloat(categorySelect.selectedOptions[0].dataset.price) || 0;
+            const multiplier = parseFloat(fabricSelect.selectedOptions[0].dataset.multiplier) || 1;
+            
+            // Calculate making charge
+            const makingCharge = basePrice * multiplier;
+            
+            // Calculate fabric cost (₹200 per meter average)
+            const fabricCost = quantity * 200;
+            
+            // Total estimated price
+            const totalEstimate = makingCharge + fabricCost;
+            
+            // Auto-fill price field if empty
+            if (!priceField.value) {
+                priceField.value = totalEstimate.toFixed(2);
+            }
+        }
+    }
+    
+    // Form submission with loading state
+    document.getElementById('measurementForm').addEventListener('submit', function(e) {
+        // Check required fields
+        const required = ['chest', 'shoulder', 'sleeve_length', 'waist', 'hips', 'pant_length'];
+        let missing = [];
+        
+        required.forEach(field => {
+            const input = document.querySelector(`[name="${field}"]`);
+            if (!input.value) {
+                missing.push(field.replace('_', ' '));
+            }
+        });
+        
+        if (missing.length > 0) {
+            e.preventDefault();
+            alert(`Please fill in required fields: ${missing.join(', ')}`);
+            return;
+        }
+        
+        // Disable button to prevent double submission
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'stitch_style/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-{% if tailor %}edit{% else %}plus{% endif %} me-2"></i>
+                    {{ title }}
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Name *</label>
+                                    <input type="text" name="name" class="form-control" value="{{ tailor.name|default:'' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Phone *</label>
+                                    <input type="text" name="phone" class="form-control" value="{{ tailor.phone|default:'' }}" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" name="email" class="form-control" value="{{ tailor.email|default:'' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Specialization *</label>
+                                    <select name="specialization" class="form-select" required>
+                                        <option value="">Select Specialization</option>
+                                        <option value="SHIRT" {% if tailor.specialization == 'SHIRT' %}selected{% endif %}>Shirt Specialist</option>
+                                        <option value="PANT" {% if tailor.specialization == 'PANT' %}selected{% endif %}>Pant Specialist</option>
+                                        <option value="SUIT" {% if tailor.specialization == 'SUIT' %}selected{% endif %}>Suit Specialist</option>
+                                        <option value="KURTA" {% if tailor.specialization == 'KURTA' %}selected{% endif %}>Kurta Specialist</option>
+                                        <option value="ALL" {% if tailor.specialization == 'ALL' %}selected{% endif %}>All Rounder</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Salary *</label>
+                                    <input type="number" name="salary" class="form-control" value="{{ tailor.salary|default:'' }}" step="0.01" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Joining Date *</label>
+                                    <input type="date" name="joining_date" class="form-control" value="{{ tailor.joining_date|date:'Y-m-d'|default:'' }}" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Address *</label>
+                            <textarea name="address" class="form-control" rows="3" required>{{ tailor.address|default:'' }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" name="is_active" class="form-check-input" id="isActive" {% if tailor.is_active or not tailor %}checked{% endif %}>
+                            <label class="form-check-label" for="isActive">Active Tailor</label>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'tailor_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Save Tailor
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}1
